@@ -820,7 +820,6 @@ h1 strong {
   }
 }
 
-/* Primary sponsor: use the official logo without recoloring or cropping. */
 .sponsor {
   padding: 48px 0;
   background: #fff;
@@ -834,10 +833,21 @@ h1 strong {
   font-size: clamp(1.4rem, 4vw, 2rem);
   line-height: 1.2;
 }
+.sponsor-logos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.sponsor-geocaching {
+  width: min(320px, 100%);
+}
 .sponsor-logo {
   display: block;
-  width: min(320px, 80%);
-  margin: 0 auto;
+}
+.sponsor-logo-swg {
+  width: min(220px, 100%);
 }
 .sponsor-logo img {
   width: 100%;
@@ -848,8 +858,15 @@ h1 strong {
   outline-offset: 10px;
 }
 .sponsor-credit {
-  max-width: 620px;
-  margin: 28px auto 0;
+  margin: 12px 0 0;
   font-size: .7rem;
   line-height: 1.6;
+}
+
+@media (min-width: 821px) {
+  .sponsor-logos {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 56px;
+  }
 }
