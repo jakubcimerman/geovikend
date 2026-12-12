@@ -1,0 +1,35 @@
+CREATE TABLE products (
+ sku VARCHAR(16) PRIMARY KEY,
+ cents INT UNSIGNED NOT NULL,
+ stock INT UNSIGNED NULL,
+ active BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+INSERT INTO products(sku,cents,stock) VALUES
+ ('silver',2000,85),('copper',2000,85),('pair',3600,NULL),('swg',400,300),('shirt',1500,NULL);
+
+CREATE TABLE orders (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ request_key CHAR(32) UNIQUE NOT NULL,
+ email VARCHAR(254) NOT NULL,
+ customer JSON NOT NULL,
+ lang CHAR(2) NOT NULL,
+ total INT UNSIGNED NOT NULL,
+ created DATETIME NOT NULL,
+ due DATE NOT NULL,
+ paid DATETIME NULL,
+ cancelled DATETIME NULL,
+ collected DATETIME NULL,
+ token_hash CHAR(64) UNIQUE,
+ INDEX(email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE items (
+ order_id INT UNSIGNED NOT NULL,
+ sku VARCHAR(16) NOT NULL,
+ variant VARCHAR(32) NOT NULL,
+ qty INT UNSIGNED NOT NULL,
+ cents INT UNSIGNED NOT NULL,
+ PRIMARY KEY(order_id,sku,variant),
+ FOREIGN KEY(order_id) REFERENCES orders(id),
+ FOREIGN KEY(sku) REFERENCES products(sku)
+) ENGINE=InnoDB;
+ALTER TABLE orders ADD mail_sent BOOLEAN NOT NULL DEFAULT FALSE;

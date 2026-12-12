@@ -1,0 +1,9 @@
+{
+  "require": {
+    "php": "^8.4",
+    "ext-pdo_mysql": "*",
+    "phpmailer/phpmailer": "^6.10 || ^7.0",
+    "dompdf/dompdf": "^3.1",
+    "bacon/bacon-qr-code": "^3.0"
+  }
+}

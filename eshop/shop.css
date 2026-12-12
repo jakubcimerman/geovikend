@@ -1,0 +1,32 @@
+@font-face{font-family:Anton;src:url(Anton-Regular.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#f6edd7;color:#133d2e;font:16px/1.5 Arial,sans-serif}
+header,.row,nav,.counter,.art{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{background:#133d2e;color:#fff8e9;padding:16px max(5%,(100% - 1120px)/2)}
+header strong,h1,h2{font:normal 28px/1.25 Anton,sans-serif;margin:0}
+nav a{color:inherit;text-decoration:none;padding:5px;font-weight:bold;font-size:14px}
+.on{background:#fff8e9;color:#133d2e;border-radius:6px}
+main{width:min(1120px,92%);margin:38px auto 80px}
+h1{font-size:clamp(44px,6vw,76px)}
+h2{font-size:23px;margin:12px 0}
+.grid,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px;margin:18px 0}
+section{padding:20px;border-radius:22px;background:#fff8e9;box-shadow:0 6px 18px #133d2e0a;overflow-wrap:anywhere;margin-bottom:12px}
+.grid section{margin:0;padding:16px}
+.art{height:142px;justify-content:center;border-radius:14px;background:repeating-linear-gradient(130deg,#dce5ca,#dce5ca 1px,#e6ecd8 2px,#e6ecd8 11px)}
+i{display:grid;place-items:center;width:86px;aspect-ratio:1;border-radius:50%;background:#c9d2d3;border:6px double #657478;color:#455256;font:32px Anton;transform:rotate(-12deg);box-shadow:0 5px #657478}
+.copper i,.pair i+i{background:#e2a479;color:#744732;border-color:#985531;box-shadow:0 5px #985531}
+.pair i+i{margin-left:-32px;transform:rotate(12deg)}
+.swg i{background:#e8c690;border-color:#916640;color:#704828;box-shadow:4px 5px #936444,8px 10px #d2a467}
+.shirt .art{font-size:32px;color:#ffba65;background:#24583e;clip-path:polygon(35% 12%,45% 21%,55% 21%,65% 12%,92% 30%,82% 52%,73% 47%,73% 90%,27% 90%,27% 47%,18% 52%,8% 30%)}
+strong{font-size:19px}
+button,input,select{font:inherit;color:inherit;padding:9px;border-radius:9px;border:1px solid #b7baa4;max-width:100%}
+button,summary{cursor:pointer;font-weight:bold}
+button{color:white;background:#133d2e;border:none;padding:11px 16px}
+button:hover{background:#4e7a4f}
+.counter{justify-content:start;gap:5px}
+.counter button{background:#f39a46;color:#133d2e;width:36px;padding:6px}
+.counter input{width:50px;text-align:center;appearance:textfield;padding:5px}
+.counter input::-webkit-inner-spin-button{appearance:none}
+.fields input{display:block;width:100%}
+summary,.row{margin:10px 0}
+[role=alert]{padding:12px;background:#ffddbe;color:#772d11}
