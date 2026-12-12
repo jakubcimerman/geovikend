@@ -19,3 +19,22 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',total);
 window.addEventListener('pageshow',total);
+const gallery=document.querySelector('dialog');
+for(const button of document.querySelectorAll('.preview')){
+  button.addEventListener('click',()=>{
+    const title=button.querySelector('.title').textContent.replace(' ↗','');
+    gallery.querySelector('h2').textContent=title;
+    const pictures=gallery.querySelector('#pictures');
+    pictures.className=button.closest('section').className;
+    const photos=JSON.parse(button.dataset.photos);
+    pictures.replaceChildren(...photos.map((src,index)=>{
+      const img=new Image();
+      img.src=src;
+      img.alt=title+' '+(index+1);
+      return img;
+    }));
+    if(!photos.length)pictures.append(button.querySelector('.art').cloneNode(true));
+    gallery.showModal();
+    gallery.scrollTop=0;
+  });
+}

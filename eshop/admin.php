@@ -35,10 +35,24 @@ if($post){
         }elseif($action==='product'){
             $price=str_replace(',','.',$_POST['price']);
             if(!preg_match('/^[0-9]{1,5}(\.\d{1,2})?$/D',$price)||$price<=0)throw new DomainException('Neplatná cena.');
-            $delta=filter_var($_POST['delta']??0,FILTER_VALIDATE_INT);
-            if($delta===false||abs($delta)>10000)throw new DomainException('Neplatná zmena zásob.');
-            query('UPDATE products SET cents=?,active=?,stock=CAST(stock AS SIGNED)+? WHERE sku=? AND (stock IS NULL OR CAST(stock AS SIGNED)+?>=0)',[(int)round($price*100),(int)isset($_POST['active']),$delta,$_POST['sku'],$delta]);
-            $msg='Skontrolujte aktuálne hodnoty nižšie.';
+            $sku=$_POST['sku'];
+            $db->beginTransaction();
+            $product=catalog(true)[$sku]??null;
+            $allocated=allocatedStock()[$sku]??0;
+            if(!$product || snapshot($product,$allocated)!==($_POST['snapshot']??'')){
+                throw new DomainException('Medzitým sa zmenila cena alebo sklad. Skontrolujte nové hodnoty a skúste znova.');
+            }
+            $remaining=null;
+            if(isset($product['stock'])){
+                $total=filter_var($_POST['total']??null,FILTER_VALIDATE_INT);
+                if($total===false||$total<$allocated||$total>4294967295)
+                    throw new DomainException("Celkový počet musí pokryť aspoň $allocated objednaných kusov.");
+                $remaining=$total-$allocated;
+            }
+            query('UPDATE products SET cents=?,active=?,stock=? WHERE sku=?',
+                [(int)round($price*100),(int)isset($_POST['active']),$remaining,$sku]);
+            $db->commit();
+            $msg='Zmeny boli uložené.';
         }else{
             $db->beginTransaction();
             catalog(true);
@@ -72,6 +86,12 @@ if($post){
         header('Location: admin.php',true,303);exit;
     }
 }
+function allocatedStock(){
+    return demand(query('SELECT sku, SUM(qty) AS qty FROM items JOIN orders ON orders.id=items.order_id WHERE cancelled IS NULL GROUP BY sku')->fetchAll());
+}
+function snapshot($product,$allocated){
+    return hash('sha256',json_encode([$product,$allocated]));
+}
 function itemsHtml($id){
     foreach(lines($id) as $l)echo '<p>'.$l['qty'].' × '.t($l['sku']).' '.h($l['variant']).' · '.money($l['cents']*$l['qty']).'</p>';
 }
@@ -90,13 +110,45 @@ function itemsHtml($id){
 <?php itemsHtml($match['id']);?><button name=action value=collect>Potvrdiť vydanie</button> <a href=admin.php>Späť</a>
 <?php else:?><button name=action value=lookup>Overiť</button><?php endif?></form></section>
 <?php if($role==='admin'):?>
-<section><details><summary>Ceny a dostupnosť</summary>
-<?php foreach(catalog() as $sku=>$r):?>
+<section><details id="inventory"><summary>Ceny a dostupnosť</summary>
+<p>Celkový počet zahŕňa aj objednané a vydané kusy. Pár odpočíta jeden kus z každej farby.</p>
+<?php
+$db->beginTransaction();
+$products=catalog();
+$counts=allocatedStock();
+$db->commit();
+foreach($products as $sku=>$r): $allocated=$counts[$sku]??0;?>
 <form method=post class=row><?php field();?><input type=hidden name=sku value="<?=$sku?>">
+<input type=hidden name=snapshot value="<?=snapshot($r,$allocated)?>">
 <b><?=t($sku)?></b><label>€ <input type=number min=.01 step=.01 name=price required value="<?=$r['cents']/100?>"></label>
-<?php if(isset($r['stock'])):?>Sklad <?=$r['stock']?> <label>Zmena ± <input type=number name=delta value=0 required></label><?php endif?>
+<?php if(isset($r['stock'])):?><label>Celkový počet <input type=number name=total min="<?=$allocated?>" max=4294967295 value="<?=$r['stock']+$allocated?>" required></label>
+<span>Objednané <?=$allocated?> · Sklad <?=$r['stock']?></span><?php endif?>
 <label><input type=checkbox name=active <?=$r['active']?'checked':''?>> V predaji</label>
-<button name=action value=product>Uložiť</button></form><?php endforeach?></details></section>
+<small hidden>Neuložené zmeny</small><button name=action value=product>Uložiť</button></form><?php endforeach?></details></section>
+<script>
+const inventory=document.querySelector('#inventory');
+for(const form of inventory.querySelectorAll('form')){
+    const update=()=>{
+        let dirty=false;
+        for(const input of form.querySelectorAll('input:not([type=hidden])')){
+            const changed=input.type==='checkbox'?input.checked!==input.defaultChecked:
+                input.value===''||input.valueAsNumber!==Number(input.defaultValue);
+            input.closest('label').classList.toggle('changed',changed);
+            dirty ||= changed;
+        }
+        form.querySelector('small').hidden=!dirty;
+    };
+    form.addEventListener('input',update);
+    form.addEventListener('submit',()=>form.dataset.saving='1');
+    window.addEventListener('pageshow',()=>{delete form.dataset.saving;update()});
+}
+window.addEventListener('beforeunload',event=>{
+    if(inventory.querySelector('form:not([data-saving]) .changed')){
+        event.preventDefault();
+        event.returnValue=true;
+    }
+});
+</script>
 <h2>Objednávky</h2>
 <input type=search placeholder="Hľadať v objednávkach" oninput="document.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase()))">
 <?php foreach(query('SELECT * FROM orders ORDER BY id DESC') as $o):

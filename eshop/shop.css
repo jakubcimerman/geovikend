@@ -30,3 +30,20 @@ button:hover{background:#4e7a4f}
 .fields input{display:block;width:100%}
 summary,.row{margin:10px 0}
 [role=alert]{padding:12px;background:#ffddbe;color:#772d11}
+#inventory label{padding:5px;border-radius:8px}
+#inventory input[type=number]{width:8em}
+#inventory .changed{background:#ffdfac;outline:2px solid #bc5a10}
+#inventory small,.sold{color:#8b360b;font-weight:bold}
+.guide h2{margin-top:0}
+.guide details{border-top:1px solid #ddd6bd}
+.preview,.preview:hover{display:block;width:100%;text-align:left;background:transparent;color:inherit;padding:0;cursor:zoom-in}
+.preview:hover .title{text-decoration:underline}
+.preview img{display:block;width:100%;height:142px;object-fit:contain}
+.title{display:block;font:23px/1.3 Anton;margin:12px 0}
+.grid .counter{margin-top:16px}
+dialog{background:#fff8e9;color:inherit;border:0;border-radius:22px;width:min(92vw,640px);max-height:90vh;padding:24px}
+dialog::backdrop{background:#10291ec9}
+dialog .art{height:260px}
+dialog i{width:125px;font-size:46px}
+dialog img{width:100%;max-height:65vh;object-fit:contain}
+dialog form{position:sticky;bottom:0;text-align:right;margin-top:12px}

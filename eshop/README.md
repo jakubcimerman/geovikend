@@ -19,10 +19,18 @@ Use a private test deployment with fictitious customer data. An unlisted path is
 ## Test checklist
 
 - A fresh shop has 85 silver, 85 copper and 300 SWG sets. Order five of each, five pairs and two shirts. Expect €430, 75 silver, 75 copper and 295 sets. Try another pair using the same email. It should be rejected.
-- Change a price and check the first order retains its original price. Cancel it and check all stock returns exactly once. Stock adjustments are signed changes, not replacement totals.
+- Change a price and check the first order retains its original price. Cancel it and check all stock returns exactly once. Set the total quantity including all non-cancelled orders. Changing the total never releases reserved units.
 - Place another order, mark paid, verify the pickup code and confirm collection. A second lookup should report prior collection. A volunteer should see only pickup controls.
 - Verify delivery, the draft PDF, bank details and pickup attachment using a controlled mailbox before any public use.
 
 ## Before launch
 
 Confirm accounting documents, VAT breakdown and numbering, payment QR integration, seller terms and privacy notices. Add operational safeguards including login throttling, audit history, mail retries and backups. Current scope excludes partial payments, refund recording, exports, sales reports and camera scanning. Cancellation of paid orders requires manual refund review. Overdue reservations require manual cancellation. Event dates are fixed for May 2027. Shirt sizes and the single color are provisional. Customer limits use email as an approximation.
+
+## Storefront content
+
+In the existing config.php fill seller with public legal details (line breaks supported), contact_email and contact_phone with the seller's public contact details. If contact_email is missing the shop uses from. The phone number belongs to the seller. Customer phone numbers are not collected. The seller field also appears in the draft PDF. No database changes are needed.
+
+For gallery photos upload numbered files like photos/copper/01.webp and photos/copper/02.jpg. Folder names are copper, silver, pair, swg and shirt. Lowercase jpg, jpeg, webp and png are supported. The first file in natural name order is the thumbnail. Use only public product photos. Empty folders use placeholders.
+
+See [the launch checklist](launch-checklist.md) for missing legal content and features.
