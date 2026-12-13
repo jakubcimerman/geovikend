@@ -83,3 +83,9 @@ Under Prehľad → Test odosielania e-mailov a PAY by square → Test PAY by squ
 Unpaid, active orders use the saved total in EUR and the order ID as the variable symbol. The QR omits the optional execution date. The due date is displayed separately. Staff must still verify the incoming transfer before marking an order paid. New pickup emails use the separate collection code. Old email attachments are static and remain scannable after payment or cancellation.
 
 The format and frame come from the [Slovak Banking Association PAY by square resources](https://www.sbaonline.sk/projekt/projekty-z-oblasti-platobnych-sluzieb/). The frame is the official logo_jpg/512/pay-bottom-dark.jpg represented as gzip-compressed 512 × 600 RGB pixels. Keep the 0.1.0 encoder pinned until checking the field layout and decoding QR images from the web, MIME message and rendered PDF again.
+
+## Payment reminders
+
+For existing shops, import upgrade-reminders.sql once before deploying admin.php, reminders.js, mail.php and lang.php. Fresh installs already include the columns in schema.sql.
+
+Reconcile bank transfers before sending. In Objednávky, use Pripomenúť platbu for one unpaid order or Pripomenúť po splatnosti for all overdue orders across all filters. Review the recipients and keep the tab open during sending. Stopping finishes the current request. Refresh before retrying an interrupted batch. Each successful reminder is recorded per order and prevents another reminder that day (Europe/Bratislava). Ordinary confirmation resends remain separate.

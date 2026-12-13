@@ -1,6 +1,9 @@
 <?php
 const LANGS=['sk','en','cs','de','pl','hu'];
 $words=[
+'reminder'=>'Pripomienka platby|Payment reminder|Připomenutí platby|Zahlungserinnerung|Przypomnienie o płatności|Fizetési emlékeztető',
+'reminderText'=>'Platbu za vašu objednávku zatiaľ neevidujeme. Prosíme o úhradu bankovým prevodom. Ak ste už zaplatili, túto správu môžete ignorovať. Ďakujeme!|We haven’t recorded your payment yet. Please pay by bank transfer. If you have already paid, please disregard this message. Thank you!|Platbu za vaši objednávku zatím neevidujeme. Prosíme o úhradu bankovním převodem. Pokud jste již zaplatili, tuto zprávu můžete ignorovat. Děkujeme!|Wir haben Ihre Zahlung noch nicht verbucht. Bitte bezahlen Sie per Überweisung. Falls Sie bereits bezahlt haben, können Sie diese Nachricht ignorieren. Vielen Dank!|Nie odnotowaliśmy jeszcze wpłaty za zamówienie. Prosimy o płatność przelewem. Jeśli płatność została już dokonana, prosimy zignorować tę wiadomość. Dziękujemy!|A rendeléshez még nem rögzítettünk befizetést. Kérjük, fizessen banki átutalással. Ha már fizetett, hagyja figyelmen kívül ezt az üzenetet. Köszönjük!',
+'dueDate'=>'Dátum splatnosti|Payment due date|Datum splatnosti|Fälligkeitsdatum|Termin płatności|Fizetési határidő',
 'shop'=>'Obchod|Shop|Obchod|Shop|Sklep|Bolt',
 'pickup'=>'Osobný odber na MEGA|Pickup at the MEGA only|Osobní odběr na MEGA|Nur Abholung beim MEGA|Odbiór na MEGA|Átvétel a MEGA rendezvényen',
 'silver'=>'Strieborný geocoin|Silver geocoin|Stříbrný geocoin|Silberner Geocoin|Srebrny geocoin|Ezüst geocoin',

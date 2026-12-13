@@ -48,14 +48,14 @@ function attachProforma(PHPMailer $m,array $o): void {
     $m->addStringAttachment($pdf->output(),'proforma.pdf','base64','application/pdf');
 }
 
-function notifyBuyer($o,$token=null){
+function notifyBuyer($o,$token=null,$reminder=false){
     global $config,$lang;
     if(smtpProblem()||!$config['seller']||(!$token&&(!paymentIban()||!trim($config['beneficiary']??''))))return false;
     $prev=$lang;
     try{
         $lang=$o['lang'];
         $m=mailer($o['email']);
-        $m->Subject='GeoVíkend · '.t($token?'code':'done').' #'.$o['id'];
+        $m->Subject='GeoVíkend · '.t($reminder?'reminder':($token?'code':'done')).' #'.$o['id'];
         $m->Body=receipt($o,false);
         if($token){
             $m->Body.='<h2>'.t('code').' · '.h($token).'</h2>';
@@ -64,7 +64,11 @@ function notifyBuyer($o,$token=null){
         }else{
             attachProforma($m,$o);
         }
-        if(!$token&&!empty($o['terms_snapshot'])){
+        if($reminder){
+            $m->Body='<p>'.t('reminderText').'</p>'.str_replace('<p>'.t('pay').' ','<p>'.t('dueDate').' ',$m->Body);
+            $current=order($o['id']);
+            if(!$current||$current['paid']||$current['cancelled']||$current['collected'])return null;
+        }elseif(!$token&&!empty($o['terms_snapshot'])){
             $m->addStringAttachment($o['terms_snapshot'],'podmienky.txt','base64','text/plain; charset=UTF-8');
         }
         return $m->send();
@@ -135,4 +139,22 @@ function sendWithdrawal($w){
     }catch(Throwable $e){return false;}
     if($sent)query('UPDATE withdrawals SET sent=1 WHERE id=?',[$w['id']]);
     return $sent;
+}
+
+// Serialize reminder sends without holding order or inventory rows during SMTP.
+function remindOrder(int $id,bool $bulk): string {
+    $lock='geovikend.reminder.'.$id;
+    if(query('SELECT GET_LOCK(?,0)',[$lock])->fetchColumn()!=1)return 'skipped';
+    try{
+        $o=order($id);
+        $today=date('Y-m-d');
+        if(!$o||$o['paid']||$o['cancelled']||$o['collected']
+            ||($bulk&&$o['due']>=$today)||$o['reminder_sent']>=$today)return 'skipped';
+        $sent=notifyBuyer($o,null,true);
+        if(!$sent)return $sent===null?'skipped':'failed';
+        query('UPDATE orders SET reminder_sent=?,reminder_count=reminder_count+1 WHERE id=?',[date('Y-m-d H:i:s'),$id]);
+        return 'sent';
+    }finally{
+        query('SELECT RELEASE_LOCK(?)',[$lock]);
+    }
 }
