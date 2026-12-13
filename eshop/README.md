@@ -14,7 +14,11 @@ Use a private test deployment with fictitious customer data. An unlisted path is
 
    Paste each hash into the corresponding single-quoted config value. Empty hashes disable login. Set open to false to close checkout.
 4. For mail, run `composer install --no-dev --optimize-autoloader` here on PHP 8.4 with pdo_mysql, DOM, XMLWriter, iconv and mbstring. Upload vendor with the app if Composer is unavailable on the host. Set seller (full legal details), beneficiary, IBAN, SMTP credentials and from address. SMTP uses STARTTLS on port 587.
-5. Open the directory URL for customers and admin.php for staff. No rewrite rules or fixed base URL are needed. Without mail settings or vendor, orders still reserve stock and the admin shows failed delivery. Resend after configuration. Marking paid generates a pickup code. Reissuing a code invalidates the previous one. Enter the code manually or with a keyboard-style scanner, then confirm handover.
+5. Open the directory URL for customers and admin.php for staff. No rewrite rules or fixed base URL are needed. Without mail settings or vendor, orders still reserve stock and the admin shows failed delivery. Resend after configuration. Marking paid generates a pickup code. Reissuing a code invalidates the previous one. On Výdaj, use Skenovať QR kód or enter the code manually, then confirm handover.
+
+## Pickup camera
+
+Upload scanner.js, lib/jsQR.js and lib/jsQR-LICENSE.txt with admin.php and shop.css. The decoder is jsQR 1.4.0, bundled from npm under Apache-2.0. No hosting installation is needed for scanning. Open Výdaj over HTTPS, tap Skenovať QR kód and allow camera access. The scanner prefers the rear camera and processes frames locally. Only the pickup code is submitted for lookup. Verify the items and tap Potvrdiť vydanie once. After a successful camera pickup the scanner attempts to reopen. If the device blocks this, tap the scan button again. Use manual entry if camera access is unavailable.
 
 ## Admin navigation and reports
 
@@ -31,7 +35,7 @@ In Objednávky select Exportovať, choose CSV or PDF and optionally include canc
 
 ## Before launch
 
-Confirm accounting documents, VAT breakdown and numbering, payment QR integration, seller terms and privacy notices. Add operational safeguards including login throttling, audit history, mail retries and backups. Current scope excludes partial payments, refund recording and camera scanning. Cancellation of paid orders requires manual refund review. Overdue reservations require manual cancellation. Event dates are fixed for May 2027. Shirt sizes and the single color are provisional. Customer limits use email as an approximation.
+Confirm accounting documents, VAT breakdown and numbering, payment QR integration, seller terms and privacy notices. Add operational safeguards including login throttling, audit history, mail retries and backups. Current scope excludes partial payments and refund recording. Cancellation of paid orders requires manual refund review. Overdue reservations require manual cancellation. Event dates are fixed for May 2027. Shirt sizes and the single color are provisional. Customer limits use email as an approximation.
 
 ## Storefront content
 

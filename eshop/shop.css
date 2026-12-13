@@ -101,3 +101,37 @@ footer .withdraw{margin:0;color:#ffbd75}
 #export fieldset{border:1px solid #b7baa4;border-radius:10px;padding:12px}
 #export label{margin-right:20px;cursor:pointer}
 #export form{position:static;text-align:left}
+.pickup{max-width:580px;margin:20px auto}
+.staff .pickup-ok,.staff .pickup-error{font-weight:bold;font-size:18px;border-radius:12px;padding:14px}
+.staff .pickup-ok{background:#d7edce;color:#17452b}
+.staff .pickup-error{background:#ffe0dc;color:#8c201e}
+.pickup button{min-height:50px;font-size:17px}
+.pickup>button,.pickup form>button,#stop{width:100%}
+.pickup form>a{display:block;text-align:center;padding:16px}
+.pickup-items p{border-bottom:1px solid #d9c7a3;padding:10px 0;font-size:18px}
+html.scanning,html.scanning body{overflow:hidden;overscroll-behavior:none}
+#camera{
+  position:fixed;inset:0;margin:0;padding:0;border-radius:0;
+  width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;
+  background:#101715;color:white;overflow:hidden;overscroll-behavior:none;
+  --frame:min(76vw,54vh,420px);
+  --frame:min(76vw,54dvh,420px);
+}
+#camera[open]{display:grid;grid-template-rows:1fr var(--frame) 1fr;justify-items:center;align-items:center}
+#camera::backdrop{background:#101715}
+#preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#scanFrame{
+  grid-row:2;width:var(--frame);height:var(--frame);position:relative;
+  border:3px solid #ffbd75;border-radius:18px;box-shadow:0 0 0 150vmax #07110fc2;
+}
+#scanGuide,#stop{position:relative;z-index:1}
+#scanGuide{grid-row:1;text-align:center;max-width:min(90%,420px);font-size:clamp(15px,3.8vw,20px);line-height:1.3;font-weight:bold;margin:env(safe-area-inset-top,0px) 0 0}
+#stop{grid-row:3;width:min(78%,340px);min-height:52px;background:#fff8e9;color:#133d2e;margin-bottom:env(safe-area-inset-bottom,0px)}
+@media(max-height:440px){
+  #camera{--frame:min(68vw,46vh);--frame:min(68vw,46dvh)}
+  #scanGuide{font-size:14px}
+  #stop{min-height:44px;padding:8px}
+}
+#pickupCode{flex:1;min-width:0;text-transform:uppercase;min-height:50px}
+#scanStatus:empty{display:none}
+#lookup{margin-top:20px;border-top:1px solid #d9c7a3;padding-top:16px}

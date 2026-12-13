@@ -33,14 +33,18 @@ if($post){
             exportOrders($format,isset($_POST['include_cancelled']));
         }elseif($action==='lookup'||$action==='collect'){
             $page='pickup';
-            $hash=hash('sha256',strtoupper(trim($_POST['code'])));
+            $code=strtoupper(trim((string)($_POST['code']??'')));
+            if(!preg_match('/^[A-F0-9]{16}$/D',$code))throw new DomainException('Neplatný kód. Skúste ho načítať znova.');
+            $hash=hash('sha256',$code);
             $match=query('SELECT * FROM orders WHERE token_hash=? AND paid IS NOT NULL AND cancelled IS NULL',[$hash])->fetch();
             if(!$match)throw new DomainException('Neplatný kód.');
             if($match['collected'])throw new DomainException('Už vydané '.$match['collected']);
             if($action==='collect'){
                 if(!query('UPDATE orders SET collected=NOW() WHERE token_hash=? AND paid IS NOT NULL AND cancelled IS NULL AND collected IS NULL',[$hash])->rowCount())throw new DomainException('Nie je možné vydať.');
+                $msg='Vydané. Objednávka #'.$match['id'];
+                $_SESSION['pickup_success']=true;
+                $_SESSION['restart_camera']=isset($_POST['camera']);
                 unset($match);
-                $msg='Vydané.';
             }
         }elseif(in_array($action,['resolve','receipt'],true)){
             $w=query('SELECT * FROM withdrawals WHERE id=?',[$id])->fetch();
@@ -115,8 +119,13 @@ function itemsHtml($id){
 }
 ?>
 <!doctype html><html lang=sk><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href=shop.css><main class=staff><h1>Správa obchodu</h1>
-<?php if(isset($_SESSION['msg'])):?><p role=alert><?=h($_SESSION['msg'])?></p><?php unset($_SESSION['msg']);endif?>
+<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=scan2"><main class=staff><h1>Správa obchodu</h1>
+<?php
+$success=!empty($_SESSION['pickup_success']);
+$restart=$success&&!empty($_SESSION['restart_camera']);
+unset($_SESSION['pickup_success'],$_SESSION['restart_camera']);
+?>
+<?php if(isset($_SESSION['msg'])):?><p role=alert class="<?=$page==='pickup'?($success?'pickup-ok':'pickup-error'):''?>"><?=h($_SESSION['msg'])?></p><?php unset($_SESSION['msg']);endif?>
 <form method=post class=row><?php field();if(!$role):?>
 <input type=password name=password placeholder=Heslo required><button name=action value=login>Prihlásiť</button></form></main></html>
 <?php exit;endif?>
@@ -130,12 +139,40 @@ $pending=query('SELECT COUNT(*) FROM withdrawals WHERE handled IS NULL')->fetchC
 <?php endif?>
 <button name=action value=logout>Odhlásiť</button></form>
 <?php if($page==='pickup'):?>
-<section><h2>Výdaj</h2><form method=post><?php field();?>
-<input name=code placeholder="Kód na vyzdvihnutie" required value="<?=isset($match)?h($_POST['code']):''?>" <?=isset($match)?'readonly':''?>>
-<?php if(isset($match)):?>
-<h2>#<?=$match['id']?> · <?=h(json_decode($match['customer'],true)['nick'])?></h2>
-<?php itemsHtml($match['id']);?><button name=action value=collect>Potvrdiť vydanie</button> <a href="?page=pickup">Späť</a>
-<?php else:?><button name=action value=lookup>Overiť</button><?php endif?></form></section>
+<section class=pickup>
+<h2>Výdaj</h2>
+<?php if(isset($match)):
+$nick=json_decode($match['customer'],true)['nick']??'';?>
+<p class=pickup-ok role=status>Zaplatené · pripravené na vydanie</p>
+<h2>Objednávka #<?=$match['id']?><?=$nick!==''?' · '.h($nick):''?></h2>
+<div class=pickup-items><?php itemsHtml($match['id']);?></div>
+<form method=post action="?page=pickup"><?php field()?>
+<input type=hidden name=code value="<?=h($code)?>">
+<?php if(isset($_POST['camera'])):?><input type=hidden name=camera value=1><?php endif?>
+<button name=action value=collect>Potvrdiť vydanie</button>
+<a href="?page=pickup">Späť bez vydania</a>
+</form>
+<?php else:?>
+<button id=scan type=button data-restart="<?=$restart?'1':'0'?>" hidden>Skenovať QR kód</button>
+<dialog id=camera aria-label="Skenovanie QR kódu" aria-describedby="scanGuide">
+<video id=preview muted playsinline aria-hidden=true></video>
+<p id=scanGuide role=status aria-live=polite></p>
+<div id=scanFrame aria-hidden=true></div>
+<button type=button id=stop autofocus>Zrušiť</button>
+</dialog>
+<p id=scanStatus role=status aria-live=polite></p>
+<form id=lookup method=post action="?page=pickup"><?php field()?>
+<input type=hidden name=action value=lookup>
+<label for=pickupCode>Ručné zadanie kódu</label>
+<div class=row>
+<input id=pickupCode name=code placeholder="Kód na vyzdvihnutie" required autocomplete=off autocapitalize=characters spellcheck=false>
+<button>Overiť</button>
+</div>
+</form>
+<script defer src="lib/jsQR.js"></script>
+<script defer src="scanner.js?v=2"></script>
+<?php endif?>
+</section>
 <?php elseif($page==='cancellations'):?>
 <section><h2>Odstúpenia od zmluvy</h2>
 <p>Overte totožnosť a rozsah odstúpenia. Zrušenie objednávky, vrátenie tovaru a platby riešte zvlášť.</p>
