@@ -1,6 +1,6 @@
 <?php
 // Only shop tables, in foreign-key order. Never dump unrelated hosting data.
-const SHOP_TABLES = ['products', 'orders', 'items', 'withdrawals'];
+const SHOP_TABLES = ['products', 'orders', 'items', 'withdrawals', 'admin_activity'];
 
 function backupValue($value){
     if($value===null)return 'NULL';

@@ -28,7 +28,7 @@ In Objednávky select Exportovať, choose CSV or PDF and optionally include canc
 
 ## Manual database backup
 
-Upload admin.php and backup.php together. In **Prehľad → Záloha databázy**, choose **Stiahnuť zálohu (.sql)**. This admin-only download contains the table definitions and rows for products, orders, items and withdrawals, including cancelled orders and historical terms. Other tables, database users, site files, configuration, email and photos are outside its scope. Keep a separate secure copy of the site and config.php.
+Upload admin.php and backup.php together. In **Prehľad → Záloha databázy**, choose **Stiahnuť zálohu (.sql)**. This admin-only download contains the table definitions and rows for products, orders, items, withdrawals and admin_activity, including cancelled orders and historical terms. Other tables, database users, site files, configuration, email and photos are outside its scope. Keep a separate secure copy of the site and config.php.
 
 The SQL file contains personal information and is not encrypted. Store it in a restricted, encrypted location outside the website. Do not send it by email. The shop uses a temporary stream while preparing the download and keeps no backup archive. Check that the file ends with the backup completion comment. Avoid schema changes while exporting.
 
@@ -89,3 +89,9 @@ The format and frame come from the [Slovak Banking Association PAY by square res
 For existing shops, import upgrade-reminders.sql once before deploying admin.php, reminders.js, mail.php and lang.php. Fresh installs already include the columns in schema.sql.
 
 Reconcile bank transfers before sending. In Objednávky, use Pripomenúť platbu for one unpaid order or Pripomenúť po splatnosti for all overdue orders across all filters. Review the recipients and keep the tab open during sending. Stopping finishes the current request. Refresh before retrying an interrupted batch. Each successful reminder is recorded per order and prevents another reminder that day (Europe/Bratislava). Ordinary confirmation resends remain separate.
+
+## Staff activity
+
+On existing installations import upgrade-activity.sql before uploading admin.php, activity.php, backup.php and shop.css. Fresh installs use schema.sql. The admin-only Denník aktivít page shows 50 entries at a time. Click an order number to see its history. Entries start at deployment and remain until removed from the database.
+
+Shared logins identify roles only. The log records successful sign-ins, explicit sign-outs, product changes, order and pickup actions, withdrawal handling, email outcomes and export or backup requests. A request does not prove that the file was saved. Direct database changes and customer actions are outside this log.

@@ -1,6 +1,7 @@
 <?php
 require __DIR__.'/init.php';
 require __DIR__.'/mail.php';
+require __DIR__.'/activity.php';
 $role=$_SESSION['role']??'';
 $orderFilters=[
     'all'=>'Všetky', 'unpaid'=>'Nezaplatené', 'overdue'=>'Po splatnosti',
@@ -9,7 +10,7 @@ $orderFilters=[
 $filter=$_GET['filter']??'all';
 if(!is_string($filter)||!isset($orderFilters[$filter]))$filter='all';
 $msg='';
-$pages=['overview'=>'Prehľad','orders'=>'Objednávky','cancellations'=>'Storná a odstúpenia','pickup'=>'Výdaj'];
+$pages=['overview'=>'Prehľad','orders'=>'Objednávky','cancellations'=>'Storná a odstúpenia','pickup'=>'Výdaj','activity'=>'Denník aktivít'];
 $page=$_GET['page']??'overview';
 if($role!=='admin')$page='pickup';
 if(!is_string($page)||!isset($pages[$page]))$page='overview';
@@ -24,6 +25,7 @@ if($post){
                 if(password_verify($_POST['password'],$config[$r.'_hash'])){
                     session_regenerate_id(true);
                     $_SESSION['role']=$r;
+                    logActivity('login');
                     $_SESSION['csrf']=bin2hex(random_bytes(32));
                     header('Location: admin.php');exit;
                 }
@@ -31,11 +33,14 @@ if($post){
             sleep(1);
             throw new DomainException('Nesprávne heslo.');
         }
-        if($action==='logout'){session_destroy();header('Location: admin.php');exit;}
+        if($action==='logout'){logActivity('logout');session_destroy();header('Location: admin.php');exit;}
         if(!$role||($role!=='admin'&&!in_array($action,['lookup','collect'],true)))exit;
         if($action==='remind'||$action==='bulk_remind'){
             $bulk=$action==='bulk_remind';
             $result=remindOrder($id,$bulk);
+            logActivity($action,$id,match($result){
+                'sent'=>'Odoslaná','failed'=>'Neodoslaná','skipped'=>'Preskočená'
+            });
             if($bulk){
                 header('Content-Type: application/json');
                 echo json_encode($result);
@@ -48,14 +53,17 @@ if($post){
             };
         }elseif($action==='backup'){
             require_once __DIR__.'/backup.php';
+            logActivity('backup');
             downloadShopBackup($db);
         }elseif($action==='test_mail'){
             $page='overview';
             sendTestMail();
+            logActivity('test_mail',null,'Odoslaný');
             $msg='SMTP server prijal testovaciu správu. Skontrolujte poštu na adrese '.$config['from'].'.';
         }elseif($action==='export'){
             $format=$_POST['format']??'';
             if(!in_array($format,['csv','pdf'],true))throw new DomainException('Neplatný formát.');
+            logActivity('export',null,strtoupper($format).(isset($_POST['include_cancelled'])?' vrátane zrušených':' bez zrušených'));
             exportOrders($format,isset($_POST['include_cancelled']));
         }elseif($action==='lookup'||$action==='collect'){
             $page='pickup';
@@ -65,8 +73,12 @@ if($post){
             $match=query('SELECT * FROM orders WHERE token_hash=? AND paid IS NOT NULL AND cancelled IS NULL',[$hash])->fetch();
             if(!$match)throw new DomainException('Neplatný kód.');
             if($match['collected'])throw new DomainException('Už vydané '.$match['collected']);
+            if($action==='lookup')logActivity('lookup',$match['id']);
             if($action==='collect'){
+                $db->beginTransaction();
                 if(!query('UPDATE orders SET collected=NOW() WHERE token_hash=? AND paid IS NOT NULL AND cancelled IS NULL AND collected IS NULL',[$hash])->rowCount())throw new DomainException('Nie je možné vydať.');
+                logActivity('collect',$match['id']);
+                $db->commit();
                 $msg='Vydané. Objednávka #'.$match['id'];
                 $_SESSION['pickup_success']=true;
                 $_SESSION['restart_camera']=isset($_POST['camera']);
@@ -76,9 +88,14 @@ if($post){
             $w=query('SELECT * FROM withdrawals WHERE id=?',[$id])->fetch();
             if(!$w)throw new DomainException('Oznámenie sa nenašlo.');
             if($action==='receipt'){
-                $msg=sendWithdrawal($w)?'Potvrdenie odoslané.':'E-mail neodoslaný.';
+                $sent=sendWithdrawal($w);
+                logActivity('receipt',$w['order_id'],"Oznámenie #$id · ".($sent?'Odoslané':'Neodoslané'));
+                $msg=$sent?'Potvrdenie odoslané.':'E-mail neodoslaný.';
             }else{
-                query('UPDATE withdrawals SET handled=NOW() WHERE id=? AND handled IS NULL',[$id]);
+                $db->beginTransaction();
+                if(query('UPDATE withdrawals SET handled=NOW() WHERE id=? AND handled IS NULL',[$id])->rowCount())
+                    logActivity('resolve',$w['order_id'],"Oznámenie #$id");
+                $db->commit();
                 $msg='Oznámenie vybavené. Objednávka ani platba sa nezmenili.';
             }
         }elseif($action==='product'){
@@ -100,8 +117,15 @@ if($post){
                     if($capacity===false||$capacity<$min||$capacity>4294967295)
                         throw new DomainException(t($sku)." – kapacita musí pokryť aspoň $min objednaných kusov.");
                 }
-                query('UPDATE products SET cents=?,active=?,capacity=? WHERE sku=?',
-                    [(int)round($price*100),(int)isset($row['active']),$capacity,$sku]);
+                $cents=(int)round($price*100);
+                $active=(int)isset($row['active']);
+                $changes=[];
+                if($cents!=$product['cents'])$changes[]=money($product['cents']).' → '.money($cents);
+                if($capacity!==$product['capacity'])$changes[]='Kapacita '.$product['capacity'].' → '.$capacity;
+                if($active!=$product['active'])$changes[]=$active?'Predaj zapnutý':'Predaj vypnutý';
+                if(!$changes)continue;
+                query('UPDATE products SET cents=?,active=?,capacity=? WHERE sku=?',[$cents,$active,$capacity,$sku]);
+                logActivity('product',null,t($sku).' · '.implode(' · ',$changes));
             }
             $db->commit();
             $msg='Zmeny boli uložené.';
@@ -112,23 +136,27 @@ if($post){
             if(!$o||$o['cancelled']||$o['collected'])throw new DomainException('Neaktívna objednávka.');
             if($action==='cancel'){
                 query('UPDATE orders SET cancelled=NOW() WHERE id=?',[$id]);
+                logActivity('cancel',$id);
                 $msg='Zrušené.';
             }elseif($action==='paid'||$action==='resend'){
                 if($action==='paid'&&$o['paid'])throw new DomainException('Už zaplatené.');
                 if($action==='paid'||$o['paid']){
                     $token=strtoupper(bin2hex(random_bytes(8)));
                     query('UPDATE orders SET paid=COALESCE(paid,NOW()),token_hash=?,mail_sent=0 WHERE id=?',[hash('sha256',$token),$id]);
+                    logActivity($action==='paid'?'paid':'replace',$id);
                 }
             }else throw new DomainException('Neplatná akcia.');
             $db->commit();
             if($action!=='cancel'){
                 $sent=notifyBuyer(order($id),$token);
                 query('UPDATE orders SET mail_sent=? WHERE id=?',[(int)$sent,$id]);
+                logActivity($token?'pickup_mail':'resend',$id,$sent?'Odoslaný':'Neodoslaný');
                 $msg=$sent?'Odoslané.':'E-mail neodoslaný.'.($token?' Kód na vyzdvihnutie: '.$token:'');
             }
         }
     }catch(DomainException $e){
         if($db->inTransaction())$db->rollBack();
+        if($action==='test_mail')logActivity('test_mail',null,'Neodoslaný');
         $msg=$e->getMessage();
         unset($match);
     }
@@ -146,7 +174,7 @@ function itemsHtml($id){
 }
 ?>
 <!doctype html><html lang=sk><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=orders1"><main class=staff><h1>Správa obchodu</h1>
+<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=activity1"><main class=staff><h1>Správa obchodu</h1>
 <?php
 $success=!empty($_SESSION['pickup_success']);
 $restart=$success&&!empty($_SESSION['restart_camera']);
@@ -215,10 +243,11 @@ foreach($requests as $w):?>
 <?php if(!$w['handled']):?><button name=action value=resolve>Označiť ako vybavené</button><?php endif?>
 </form></details>
 <?php endforeach?></section>
+<?php elseif($page==='activity'): activityPage();?>
 <?php elseif($page==='overview'): salesOverview();?>
 <section><details>
 <summary>Záloha databázy</summary>
-<p>Záloha obsahuje produkty, všetky objednávky vrátane zrušených, položky objednávok a odstúpenia od zmluvy. Neobsahuje konfiguráciu ani súbory obchodu.</p>
+<p>Záloha obsahuje produkty, všetky objednávky vrátane zrušených, položky objednávok, odstúpenia od zmluvy a denník aktivít. Neobsahuje konfiguráciu ani súbory obchodu.</p>
 <p><strong>Súbor obsahuje osobné údaje.</strong> Uložte ho na bezpečné miesto. Obnovujte iba do prázdnej databázy.</p>
 <form method=post><?php field()?>
 <button name=action value=backup>Stiahnuť zálohu (.sql)</button>
