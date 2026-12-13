@@ -34,8 +34,6 @@ summary,.row{margin:10px 0}
 #inventory input[type=number]{width:8em}
 #inventory .changed{background:#ffdfac;outline:2px solid #bc5a10}
 #inventory small,.sold{color:#8b360b;font-weight:bold}
-.guide h2{margin-top:0}
-.guide details{border-top:1px solid #ddd6bd}
 .preview,.preview:hover{display:block;width:100%;text-align:left;background:transparent;color:inherit;padding:0;cursor:zoom-in}
 .preview:hover .title{text-decoration:underline}
 .preview img{display:block;width:100%;height:142px;object-fit:contain}
@@ -51,3 +49,16 @@ dialog form{position:sticky;bottom:0;text-align:right;margin-top:12px}
 .policies a{padding:0;text-decoration:underline}
 .withdraw{display:inline-block;margin:16px 0 0;background:#133d2e;color:white;font-weight:bold;padding:10px 14px;border-radius:8px}
 @media print{button,.withdraw,nav{display:none}body,section{background:white;color:black;box-shadow:none}}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:26px;padding:32px max(5%,(100% - 1120px)/2);background:#133d2e;color:#fff8e9;font-size:14px;overflow-wrap:anywhere}
+footer p{margin:8px 0}
+footer a{color:inherit;text-underline-offset:3px}
+footer .policies{flex-direction:column;align-items:flex-start}
+footer .withdraw{margin:0;color:#ffbd75}
+.picker:not([hidden]){display:grid;grid-template-columns:1.15fr 1fr;gap:6px;margin-top:12px;font-size:13px;font-weight:bold}
+.picker label{min-width:0}
+.picker select{display:block;width:100%;margin-top:3px;background:white;font-size:15px;padding:8px 3px}
+.picker:not([hidden])~[data-variant]>span{display:none}
+#chosen{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+#chosen button{background:#e2ead7;color:#133d2e;padding:5px 8px;font-size:13px}
+#chosen button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #4e7a4f}
+@media print{footer{background:white;color:black}}

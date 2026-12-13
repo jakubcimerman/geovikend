@@ -55,3 +55,5 @@ $words+=[
 'failed'=>'E-mail sa nepodarilo odoslať. Uložte si potvrdenie.|Email failed. Save this receipt.|E-mail se nepodařilo odeslat. Uložte si potvrzení.|E-Mail fehlgeschlagen. Bestätigung speichern.|Nie wysłano e-maila. Zapisz potwierdzenie.|Sikertelen e-mail. Mentse el az igazolást.',
 'optional'=>'voliteľné|optional|volitelné|optional|opcjonalne|nem kötelező',
 ];
+$words['cut']='Strih|Cut|Střih|Schnitt|Krój|Szabás';
+$words['size']='Veľkosť|Size|Velikost|Größe|Rozmiar|Méret';

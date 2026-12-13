@@ -39,7 +39,7 @@ $w=query('SELECT * FROM withdrawals WHERE submission=?',[$_SESSION['withdraw_rec
 <?php else:?>
 <h2><?=t('start')?></h2>
 <p><?=t('refund')?></p>
-<a href="legal.php?doc=withdrawal" target="_blank" rel="noopener"><?=t('withdrawal')?> (SK)</a>
+<a href="legal.php?doc=withdrawal&amp;lang=<?=$lang?>"><?=t('withdrawal')?> (SK)</a>
 <?php if(isset($error)):?><p role=alert><?=h($error)?></p><?php endif?>
 <form method=post action="?lang=<?=$lang?>"><?php field()?>
 <input type=hidden name=key value="<?=$key?>">
