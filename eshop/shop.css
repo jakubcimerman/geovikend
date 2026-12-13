@@ -76,3 +76,8 @@ footer .withdraw{margin:0;color:#ffbd75}
 .legal section{padding:clamp(20px,4vw,48px);line-height:1.75}
 .legal h1{font-size:clamp(30px,5vw,46px)}
 .legal button{margin-top:16px}
+.separate{display:block;color:#546450}
+.separate s{text-decoration-thickness:2px}
+.quantity-limit{display:block;margin-top:8px;line-height:1.35;color:#81400d}
+.quantity-limit[hidden]{display:none}
+.counter button:disabled{background:#e2dece;color:#706c60;cursor:not-allowed}

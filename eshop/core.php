@@ -44,6 +44,11 @@ function lines($id){return query('SELECT * FROM items WHERE order_id=?',[$id])->
 function order($id,$lock=false){
     return query('SELECT * FROM orders WHERE id=?'.($lock?' FOR UPDATE':''),[$id])->fetch();
 }
+class StockShortage extends DomainException {
+    public function __construct(public string $sku,public int $available){
+        parent::__construct('shortage');
+    }
+}
 function reserve($cart,$customer,$key,$prices){
     global $db,$lang,$config;
     $db->beginTransaction();
@@ -70,7 +75,12 @@ function reserve($cart,$customer,$key,$prices){
     if(!$items||$total>4294967295) throw new DomainException('invalid');
     foreach(demand($items) as $sku=>$qty){
         if($sku==='shirt')continue;
-        if($p[$sku]['available']<$qty) throw new DomainException('changed');
+        if($p[$sku]['available']<$qty){
+            // A pair alone should be identified as the product the buyer selected.
+            if($sku!=='swg' && ($cart['pair']??0)>$p['pair']['available'])
+                throw new StockShortage('pair',$p['pair']['available']);
+            throw new StockShortage($sku,$p[$sku]['available']);
+        }
     }
     query('INSERT INTO orders(request_key,email,customer,lang,total,created,due,terms_snapshot) VALUES(?,?,?,?,?,?,?,?)',
         [$key,$customer['email'],json_encode($customer,JSON_THROW_ON_ERROR),$lang,$total,$today->format('Y-m-d H:i:s'),$due,termsSnapshot()]);

@@ -20,15 +20,31 @@ if($post){
         header("Location: ?lang=$lang&done=1",true,303);exit;
     }catch(DomainException $e){
         if($db->inTransaction())$db->rollBack();
-        $error=t($e->getMessage());
+        if($e instanceof StockShortage){
+            $reason=$e->available?t('shortage'):t('gone');
+            if($e->sku!=='swg' && $e->available>0 && $e->available<=5)$reason.=' '.remainingLabel($e->available).'.';
+            $error=t($e->sku).' – '.$reason.' '.t('retry');
+        }else $error=t($e->getMessage());
     }
 }
 $p=inventory(catalog());
+$separate=$p['silver']['cents']+$p['copper']['cents'];
 $today=new DateTimeImmutable();
 $due=deadline($today);
-function counter($code,$price,$label){
+function counter($code,$price,$label,$available=null){
     $n=max(0,(int)($_POST['q'][$code]??0));
-    echo "<div class=counter><button type=button data-step=-1>−</button><input aria-label='$label' type=number min=0 name='q[$code]' value='$n' data-price='$price'><button type=button data-step=1>+</button></div>";
+    $attrs='';
+    if($available!==null){
+        $max=min(5,$available);
+        $n=min($max,$n);
+        // Each coin can occur in at most five singles and five pairs.
+        $pool=min(10,$available);
+        $attrs="max=$max data-sku='$code' data-pool='$pool' aria-describedby='limit-$code'";
+
+        if($code!=='swg' && $available<=5)echo '<small class="quantity-limit"><b>'.h(remainingLabel($available)).'</b></small>';
+    }
+    echo "<div class=counter><button type=button data-step=-1>−</button><input aria-label='$label' type=number min=0 $attrs name='q[$code]' value='$n' data-price='$price'><button type=button data-step=1>+</button></div>";
+    if($available!==null)echo "<small id='limit-$code' class=quantity-limit role=status hidden>".t('limit')."</small>";
 }
 ?>
 <!doctype html><html lang="<?=$lang?>"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
@@ -43,7 +59,7 @@ function counter($code,$price,$label){
 <form id=checkout method=post action="?lang=<?=$lang?>">
 <?php field();?><input type=hidden name=key value="<?=$key?>">
 <?php if(isset($error)):?><p role=alert><?=h($error)?></p><?php endif?>
-<div class=grid>
+<div class=grid data-shared="<?=h(t('shared'))?>" data-limit="<?=h(t('limit'))?>">
 <?php foreach(['silver','copper','pair','swg','shirt'] as $s):
 $r=$p[$s];if(!$r['active'])continue;?>
 <section class="<?=$s?>">
@@ -56,7 +72,11 @@ $urls=array_values(array_map(fn($path)=>"photos/$s/".rawurlencode(basename($path
 <button type=button class=preview data-photos="<?=h(json_encode($urls))?>">
 <?php if($urls):?><img src="<?=h($urls[0])?>" alt="">
 <?php else:?><span class=art aria-hidden=true><?php if($s==='shirt'):?>★<?php else:?><i>GV</i><?php if($s==='pair'):?><i>GV</i><?php endif;endif?></span><?php endif?>
-<span class=title><?=t($s)?> ↗</span></button><strong><?=money($r['cents'])?></strong>
+<span class=title><?=t($s)?> ↗</span></button>
+<?php if($s==='pair' && $separate>$r['cents']):?>
+<small class=separate><?=t('separate')?> <s><?=money($separate)?></s></small>
+<?php endif?>
+<strong><?=money($r['cents'])?></strong>
 <?php if($info=trim(productInfo($s))):?><p><?=nl2br(h($info))?></p><?php endif?>
 <?php if($s==='shirt'):?>
 <div class=picker hidden>
@@ -76,7 +96,7 @@ $urls=array_values(array_map(fn($path)=>"photos/$s/".rawurlencode(basename($path
 <div id=chosen></div>
 <?php else:?>
 <?php if(!$r['available']):?><p class=sold><?=t('sold')?></p><?php endif?>
-<?php if($r['available'])counter($s,$r['cents'],t($s));endif?>
+<?php if($r['available'])counter($s,$r['cents'],t($s),$s==='swg'?5:$r['available']);endif?>
 </section><?php endforeach?></div>
 <section><h2><?=t('billing')?></h2><div class=fields>
 <?php foreach($fields as $f):?><label><?=t($f)?><?=$f==='nick'?' ('.t('optional').')':''?><input name="<?=$f?>" type="<?=$f==='email'?'email':'text'?>" value="<?=h($_POST[$f]??'')?>" <?=in_array($f,['note','nick'],true)?'':'required'?>></label><?php endforeach?>

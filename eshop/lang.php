@@ -58,3 +58,13 @@ $words+=[
 $words['cut']='Strih|Cut|Střih|Schnitt|Krój|Szabás';
 $words['size']='Veľkosť|Size|Velikost|Größe|Rozmiar|Méret';
 $words['print']='Vytlačiť / uložiť PDF|Print / save PDF|Vytisknout / uložit PDF|Drucken / PDF speichern|Drukuj / zapisz PDF|Nyomtatás / PDF mentése';
+$words['separate']='Samostatne|Bought separately|Samostatně|Einzelkauf|Osobno|Külön vásárolva';
+$words['few']='Posledné kusy na sklade: %d|Only %d left|Poslední kusy skladem: %d|Nur noch %d verfügbar|Pozostało tylko: %d|Már csak %d elérhető';
+$words['one']='Posledný kus na sklade|Only 1 left|Poslední kus skladem|Nur noch 1 verfügbar|Ostatnia sztuka|Már csak 1 elérhető';
+$words['shared']='Po započítaní ostatných položiek môžete vybrať najviac %d.|With your other selections, you can choose up to %d.|Po započtení ostatních položek můžete vybrat nejvýše %d.|Mit Ihrer übrigen Auswahl sind höchstens %d möglich.|Po uwzględnieniu pozostałych pozycji możesz wybrać maksymalnie %d.|A többi tétel mellett legfeljebb %d választható.';
+$words['gone']='Medzitým sa tovar vypredal.|This item sold out while you were ordering.|Mezitím se zboží vyprodalo.|Dieser Artikel ist inzwischen ausverkauft.|W międzyczasie produkt został wyprzedany.|A termék időközben elfogyott.';
+$words['shortage']='Dostupné množstvo sa zmenilo.|Availability has changed.|Dostupné množství se změnilo.|Die verfügbare Menge hat sich geändert.|Dostępna ilość się zmieniła.|Az elérhető mennyiség megváltozott.';
+$words['retry']='Objednávka nebola vytvorená. Skontrolujte aktualizovaný výber a odošlite objednávku znova.|Your order was not placed. Review the updated selection and submit again.|Objednávka nebyla vytvořena. Zkontrolujte aktualizovaný výběr a odešlete objednávku znovu.|Die Bestellung wurde nicht aufgegeben. Prüfen Sie die aktualisierte Auswahl und bestellen Sie erneut.|Zamówienie nie zostało złożone. Sprawdź aktualny wybór i złóż zamówienie ponownie.|A rendelést nem rögzítettük. Ellenőrizze a frissített tételeket és küldje el újra.';
+function remainingLabel($n){
+    return $n===1?t('one'):sprintf(t('few'),$n);
+}

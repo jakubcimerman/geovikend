@@ -49,9 +49,41 @@ function restoreCart(){
   if(first)[cut.value,size.value]=first.dataset.variant.split('-');
   showVariant();
 }
-function total(){
+const limited=quantities.filter(input=>input.dataset.sku);
+const pools=Object.fromEntries(limited.map(input=>[input.dataset.sku,Number(input.dataset.pool)]));
+const components=sku=>sku==='pair'?['silver','copper']:[sku];
+
+function updateLimits(edited){
+  const messages=checkout.querySelector('.grid').dataset;
+  const left={...pools};
+  // Keep existing choices when editing. For a stale cart, keep singles first.
+  const ordered=limited.filter(input=>input!==edited);
+  if(edited?.dataset.sku)ordered.push(edited);
+  for(const field of ordered){
+    const sku=field.dataset.sku;
+    const pool=components(sku);
+    const available=Math.min(...pool.map(key=>left[key]??pools[sku]));
+    if(field.valueAsNumber>Math.min(5,available))field.value=Math.min(5,available);
+    for(const key of pool){
+      left[key]=(left[key]??pools[sku])-Math.max(0,field.valueAsNumber||0);
+    }
+  }
+  for(const field of limited){
+    const sku=field.dataset.sku;
+    const qty=Math.max(0,field.valueAsNumber||0);
+    const max=Math.min(5,...components(sku).map(key=>left[key]+qty));
+    field.max=max;
+    field.parentElement.querySelector('[data-step="1"]').disabled=qty>=max;
+    const hint=document.getElementById('limit-'+sku);
+    const shared=max<Math.min(5,pools[sku]);
+    hint.textContent=shared?messages.shared.replace('%d',max):messages.limit;
+    hint.hidden=!shared && qty<5;
+  }
+}
+function total(edited){
   const output=document.querySelector('output');
   if(!output)return;
+  updateLimits(edited);
   for(const [row,chip] of chips){
     const input=row.querySelector('input');
     chip.hidden=!(input.valueAsNumber>0);
@@ -76,18 +108,18 @@ function total(){
   output.value=(cents/100).toLocaleString(lang,{style:'currency',currency:'EUR'});
 }
 for(const input of quantities){
-  input.addEventListener('input',total);
+  input.addEventListener('input',()=>total(input));
   for(const button of input.parentElement.querySelectorAll('[data-step]')){
     button.addEventListener('click',()=>{
       if(button.dataset.step==='1')input.stepUp();
       else input.stepDown();
-      total();
+      total(input);
     });
   }
 }
 restoreCart();
 total();
-window.addEventListener('pageshow',total);
+window.addEventListener('pageshow',()=>total());
 const gallery=document.querySelector('dialog');
 for(const button of document.querySelectorAll('.preview')){
   button.addEventListener('click',()=>{

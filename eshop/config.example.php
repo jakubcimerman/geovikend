@@ -4,7 +4,7 @@ return [
  'user'=>'', 'password'=>'',
  'admin_hash'=>'', 'volunteer_hash'=>'',
  'open'=>true,
- 'contact_email'=>'gc.stredoslovani@gmail.com', 'returns'=>'AURA s.r.o., Partizánska cesta 78, 974 01 Banská Bystrica, Slovensko', 'pickup'=>'',
+ 'contact_email'=>'gc.stredoslovaci@gmail.com', 'returns'=>'AURA s.r.o., Partizánska cesta 78, 974 01 Banská Bystrica, Slovensko', 'pickup'=>'',
  'shop_url'=>'', 'supervisor'=>'', 'retention'=>'',
  'products'=>[
      'silver'=>['sk'=>'','en'=>'','manufacturer'=>''],
