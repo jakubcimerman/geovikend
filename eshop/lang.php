@@ -87,3 +87,16 @@ function productInfo($sku){
     $copy=PRODUCT_COPY[$sku];
     return trim($copy[$lang])?:$copy['sk'];
 }
+
+$words+=[
+'orderStatus'=>'Stav objednávky|Order status|Stav objednávky|Bestellstatus|Status zamówienia|Rendelés állapota',
+'statusWaiting'=>'Čakáme na platbu|Awaiting payment|Čekáme na platbu|Zahlung ausstehend|Oczekujemy na płatność|Fizetésre vár',
+'statusOverdue'=>'Po splatnosti|Payment overdue|Po splatnosti|Zahlung überfällig|Po terminie płatności|Lejárt fizetési határidő',
+'statusManual'=>'Platby kontrolujeme ručne. Ak ste už zaplatili, počkajte na potvrdenie e-mailom. Neplaťte znova.|We check transfers manually. If you have already paid, please wait for our confirmation email. Do not pay again.|Platby kontrolujeme ručně. Pokud jste už zaplatili, počkejte na potvrzení e-mailem. Neplaťte znovu.|Wir prüfen Überweisungen manuell. Falls Sie bereits bezahlt haben, warten Sie bitte auf unsere Bestätigung per E-Mail. Zahlen Sie nicht erneut.|Przelewy sprawdzamy ręcznie. Jeśli płatność została już dokonana, poczekaj na potwierdzenie e-mailem. Nie płać ponownie.|Az átutalásokat kézzel ellenőrizzük. Ha már fizetett, várja meg a visszaigazoló e-mailt. Ne fizessen újra.',
+'statusPaid'=>'Platba potvrdená|Payment confirmed|Platba potvrzena|Zahlung bestätigt|Płatność potwierdzona|Fizetés visszaigazolva',
+'statusPickup'=>'Pri prevzatí na MEGA ukážte kód z posledného e-mailu s kódom na vyzdvihnutie.|At the MEGA, show the most recent pickup code sent to you by email.|Při převzetí na MEGA ukažte poslední kód k vyzvednutí zaslaný e-mailem.|Zeigen Sie beim MEGA den zuletzt per E-Mail erhaltenen Abholcode vor.|Przy odbiorze na MEGA pokaż ostatni kod odbioru przesłany e-mailem.|A MEGA rendezvényen átvételkor mutassa be az e-mailben kapott legutóbbi átvételi kódot.',
+'statusCollected'=>'Objednávka prevzatá|Order collected|Objednávka převzata|Bestellung abgeholt|Zamówienie odebrane|Rendelés átvéve',
+'statusCancelled'=>'Objednávka zrušená|Order cancelled|Objednávka zrušena|Bestellung storniert|Zamówienie anulowane|Rendelés törölve',
+'statusInvalid'=>'Odkaz na objednávku je neplatný.|This order link is invalid.|Odkaz na objednávku je neplatný.|Dieser Bestelllink ist ungültig.|Link do zamówienia jest nieprawidłowy.|A rendelési hivatkozás érvénytelen.',
+'statusPrivate'=>'Tento odkaz si uschovajte a nezdieľajte ho s inými osobami.|Save this link and keep it private.|Tento odkaz si uschovejte a nesdílejte ho s ostatními.|Bewahren Sie diesen Link auf und geben Sie ihn nicht weiter.|Zachowaj ten link i nie udostępniaj go innym.|Őrizze meg ezt a hivatkozást, és ne ossza meg másokkal.',
+];

@@ -255,6 +255,9 @@ foreach($requests as $w):?>
 </details></section>
 <section><details>
 <summary>Test odosielania e-mailov a PAY by square</summary>
+<?php if(!statusBaseUrl()):?>
+<p role=alert>Ak chcete do e-mailov pridávať odkazy na stav objednávky, nastavte v config.php položku shop_url na HTTPS adresu obchodu.</p>
+<?php endif?>
 <?php if($problem=smtpProblem()):?>
 <p><?=h($problem)?></p>
 <?php else:?>

@@ -89,3 +89,18 @@ function reserve($cart,$customer,$key,$prices){
     $db->commit();
     return $id;
 }
+
+// Checkout creates a unique 128-bit random request key. Keep it out of URLs.
+function statusSignature(array $order): string {
+    return hash_hmac('sha256','order-status:v1:'.$order['id'],$order['request_key']);
+}
+function statusPath(array $order,string $language): string {
+    return 'status.php?'.http_build_query(['id'=>$order['id'],'key'=>statusSignature($order),'lang'=>$language]);
+}
+function statusBaseUrl(): string {
+    global $config;
+    $url=trim($config['shop_url']??'');
+    if(!filter_var($url,FILTER_VALIDATE_URL)||parse_url($url,PHP_URL_SCHEME)!=='https'
+        ||strpbrk($url,'?#@')!==false)return '';
+    return rtrim(preg_replace('~/index\.php/?$~','/',$url),'/').'/';
+}

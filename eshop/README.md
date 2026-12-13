@@ -95,3 +95,9 @@ Reconcile bank transfers before sending. In Objednávky, use Pripomenúť platbu
 On existing installations import upgrade-activity.sql before uploading admin.php, activity.php, backup.php and shop.css. Fresh installs use schema.sql. The admin-only Denník aktivít page shows 50 entries at a time. Click an order number to see its history. Entries start at deployment and remain until removed from the database.
 
 Shared logins identify roles only. The log records successful sign-ins, explicit sign-outs, product changes, order and pickup actions, withdrawal handling, email outcomes and export or backup requests. A request does not prove that the file was saved. Direct database changes and customer actions are outside this log.
+
+## Customer order status
+
+Upload status.php, core.php, mail.php, index.php, lang.php, admin.php and shop.css together. Set shop_url in config.php to the HTTPS storefront directory including its actual deployment path. Without a valid HTTPS URL the checkout link still works but emails omit it. No schema change is needed.
+
+Checkout, order emails, payment reminders and pickup emails link to a read-only page. Anyone holding the signed link can see the items, total, status and outstanding payment instructions. Keep links and server access logs private. Links stay valid while the order and its original random request key exist. Pickup codes remain separate. Existing emails do not gain links retroactively.

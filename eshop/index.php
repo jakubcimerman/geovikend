@@ -49,10 +49,11 @@ function counter($code,$price,$label,$available=null){
 ?>
 <!doctype html><html lang="<?=$lang?>"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
 <title>GeoVíkend • <?=t('shop')?></title><link rel=stylesheet href="shop.css">
-<?php shopHeader()?>
+<?php shopHeader(isset($_GET['done'])?['done'=>1]:[])?>
 <main><h1><?=t('shop')?></h1><p><?=t('pickup')?> · Banská Bystrica · 29. 5. 2027</p>
 <?php if(isset($_GET['done'],$_SESSION['last'])&&($o=order($_SESSION['last']))):?>
 <section><?=receipt($o)?>
+<p><a href="<?=h(statusPath($o,$lang))?>"><b><?=t('orderStatus')?></b></a><br><?=t('statusPrivate')?></p>
 <?php if(!$_SESSION['sent']):?><p role=alert>⚠ E-mail ✗ · <?=t('done')?> #<?=$o['id']?> ✓</p><?php endif?>
 <a href="?lang=<?=$lang?>"><?=t('shop')?></a></section>
 <?php elseif(!$config['open']||$due<$today->format('Y-m-d')): echo t('closed'); else:?>

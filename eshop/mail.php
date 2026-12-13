@@ -7,15 +7,16 @@ use BaconQrCode\Writer;
 
 require_once __DIR__.'/payment.php';
 
-function receipt($o,$showQr=true){
+function receipt($o,$showQr=true,$statusPage=false){
     global $config;
-    $html='<h2>'.t('done').' #'.$o['id'].'</h2>';
+    $html=$statusPage?'':'<h2>'.t('done').' #'.$o['id'].'</h2>';
     foreach(lines($o['id']) as $l){
         $html.='<p>'.$l['qty'].' × '.t($l['sku']).' '.h($l['variant']).' · '.money($l['qty']*$l['cents']).'</p>';
     }
-    $html.='<b>'.t('total').' · '.money($o['total']).'</b><p>'.t('pickup').' · Banská Bystrica · 29. 5. 2027</p>';
+    $html.='<b>'.t('total').' · '.money($o['total']) .'</b>';
+    if(!$statusPage||(!$o['cancelled']&&!$o['collected']))$html.='<p>'.t('pickup').' · Banská Bystrica · 29. 5. 2027</p>';
     if(!$o['paid']&&!$o['cancelled']){
-        $html.='<p>'.t('pay').' '.date('d.m.Y',strtotime($o['due'])).'</p>';
+        $html.='<p>'.t($statusPage?'dueDate':'pay').' '.date('d.m.Y',strtotime($o['due'])).'</p>';
         if(paymentIban()&&trim($config['beneficiary']??'')){
             $html.='<p>'.h($config['beneficiary']).'<br>IBAN '.h(trim(chunk_split(paymentIban(),4,' '))).'<br>VS '.$o['id'].'</p>';
             if($showQr&&($png=paymentQr($o)))$html.=paymentImage('data:image/png;base64,'.base64_encode($png));
@@ -70,6 +71,9 @@ function notifyBuyer($o,$token=null,$reminder=false){
             if(!$current||$current['paid']||$current['cancelled']||$current['collected'])return null;
         }elseif(!$token&&!empty($o['terms_snapshot'])){
             $m->addStringAttachment($o['terms_snapshot'],'podmienky.txt','base64','text/plain; charset=UTF-8');
+        }
+        if($base=statusBaseUrl()){
+            $m->Body.='<p><a href="'.h($base.statusPath($o,$lang)).'">'.t('orderStatus').'</a><br>'.t('statusPrivate').'</p>';
         }
         return $m->send();
     }catch(Throwable $e){error_log('Mail failed for order '.$o['id'].' '.get_class($e)); return false;}
