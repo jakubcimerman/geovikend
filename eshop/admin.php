@@ -3,6 +3,11 @@ require __DIR__.'/init.php';
 require __DIR__.'/mail.php';
 $role=$_SESSION['role']??'';
 $msg='';
+$pages=['overview'=>'Prehľad','orders'=>'Objednávky','cancellations'=>'Storná a odstúpenia','pickup'=>'Výdaj'];
+$page=$_GET['page']??'overview';
+if($role!=='admin')$page='pickup';
+if(!is_string($page)||!isset($pages[$page]))$page='overview';
+if($role==='admin')require_once __DIR__.'/reports.php';
 if($post){
     $action=$_POST['action']??'';
     $id=(int)($_POST['id']??0);
@@ -22,7 +27,12 @@ if($post){
         }
         if($action==='logout'){session_destroy();header('Location: admin.php');exit;}
         if(!$role||($role!=='admin'&&!in_array($action,['lookup','collect'],true)))exit;
-        if($action==='lookup'||$action==='collect'){
+        if($action==='export'){
+            $format=$_POST['format']??'';
+            if(!in_array($format,['csv','pdf'],true))throw new DomainException('Neplatný formát.');
+            exportOrders($format,isset($_POST['include_cancelled']));
+        }elseif($action==='lookup'||$action==='collect'){
+            $page='pickup';
             $hash=hash('sha256',strtoupper(trim($_POST['code'])));
             $match=query('SELECT * FROM orders WHERE token_hash=? AND paid IS NOT NULL AND cancelled IS NULL',[$hash])->fetch();
             if(!$match)throw new DomainException('Neplatný kód.');
@@ -94,7 +104,7 @@ if($post){
     }
     if(!isset($match)){
         $_SESSION['msg']=$msg;
-        header('Location: admin.php',true,303);exit;
+        header('Location: admin.php?page='.$page,true,303);exit;
     }
 }
 function snapshot($products){
@@ -105,22 +115,33 @@ function itemsHtml($id){
 }
 ?>
 <!doctype html><html lang=sk><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>GeoVíkend • Správa</title><link rel=stylesheet href=shop.css><main><h1>Správa obchodu</h1>
+<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href=shop.css><main class=staff><h1>Správa obchodu</h1>
 <?php if(isset($_SESSION['msg'])):?><p role=alert><?=h($_SESSION['msg'])?></p><?php unset($_SESSION['msg']);endif?>
 <form method=post class=row><?php field();if(!$role):?>
 <input type=password name=password placeholder=Heslo required><button name=action value=login>Prihlásiť</button></form></main></html>
 <?php exit;endif?>
+<?php if($role==='admin'):
+$pending=query('SELECT COUNT(*) FROM withdrawals WHERE handled IS NULL')->fetchColumn();?>
+<nav class=staffnav>
+<?php foreach($pages as $key=>$label):?>
+<a href="?page=<?=$key?>" <?=$key===$page?'aria-current="page"':''?>><?=$label?><?=$key==='cancellations'&&$pending?' ('.$pending.')':''?></a>
+<?php endforeach?>
+</nav>
+<?php endif?>
 <button name=action value=logout>Odhlásiť</button></form>
+<?php if($page==='pickup'):?>
 <section><h2>Výdaj</h2><form method=post><?php field();?>
 <input name=code placeholder="Kód na vyzdvihnutie" required value="<?=isset($match)?h($_POST['code']):''?>" <?=isset($match)?'readonly':''?>>
 <?php if(isset($match)):?>
 <h2>#<?=$match['id']?> · <?=h(json_decode($match['customer'],true)['nick'])?></h2>
-<?php itemsHtml($match['id']);?><button name=action value=collect>Potvrdiť vydanie</button> <a href=admin.php>Späť</a>
+<?php itemsHtml($match['id']);?><button name=action value=collect>Potvrdiť vydanie</button> <a href="?page=pickup">Späť</a>
 <?php else:?><button name=action value=lookup>Overiť</button><?php endif?></form></section>
-<?php if($role==='admin'):?>
+<?php elseif($page==='cancellations'):?>
 <section><h2>Odstúpenia od zmluvy</h2>
 <p>Overte totožnosť a rozsah odstúpenia. Zrušenie objednávky, vrátenie tovaru a platby riešte zvlášť.</p>
-<?php foreach(query('SELECT * FROM withdrawals ORDER BY handled IS NULL DESC,id DESC') as $w):?>
+<?php $requests=query('SELECT * FROM withdrawals ORDER BY handled IS NULL DESC,id DESC');
+if(!$requests->rowCount())echo '<p>Zatiaľ bez odstúpení.</p>';
+foreach($requests as $w):?>
 <details <?=$w['handled']?'':'open'?>>
 <summary>#<?=$w['order_id']?> · <?=h($w['submitted'])?> · <?=$w['handled']?'Vybavené':'Na kontrolu'?> · <?=$w['sent']?'Potvrdené e-mailom':'E-mail neodoslaný'?></summary>
 <p><?=nl2br(h(withdrawalReceipt($w)))?></p>
@@ -130,7 +151,8 @@ function itemsHtml($id){
 <?php if(!$w['handled']):?><button name=action value=resolve>Označiť ako vybavené</button><?php endif?>
 </form></details>
 <?php endforeach?></section>
-<section><details id="inventory" <?=!empty($_SESSION['inventory_open'])?'open':''?>>
+<?php elseif($page==='overview'): salesOverview();?>
+<section><details id="inventory"  <?=!empty($_SESSION['inventory_open'])?'open':''?>>
 <summary>Ceny a dostupnosť</summary>
 <p>Kapacita zahŕňa aj objednané a vydané kusy. Pár odpočíta jeden kus z každej farby.</p>
 <?php
@@ -180,12 +202,37 @@ window.addEventListener('beforeunload',event=>{
     }
 });
 </script>
-<h2>Objednávky</h2>
+<?php endif?>
+<?php if($role==='admin'&&in_array($page,['orders','cancellations'],true)):
+$cancelled=$page==='cancellations';?>
+<div class=row>
+<h2><?=$cancelled?'Zrušené objednávky':'Objednávky'?></h2>
+<?php if(!$cancelled):?>
+<button type=button onclick="document.querySelector('#export').showModal()">Exportovať</button>
+<dialog id=export aria-labelledby=exportTitle>
+<h2 id=exportTitle>Export objednávok</h2>
+<p>Export zahŕňa celý zoznam bez ohľadu na vyhľadávanie.</p>
+<form method=post>
+<?php field()?>
+<input type=hidden name=action value=export>
+<fieldset><legend>Formát</legend>
+<label><input type=radio name=format value=csv checked> CSV</label>
+<label><input type=radio name=format value=pdf> PDF</label>
+</fieldset>
+<p><label><input type=checkbox name=include_cancelled> Zahrnúť aj zrušené objednávky</label></p>
+<div class=row><button type=button onclick="this.closest('dialog').close()">Zavrieť</button>
+<button>Exportovať</button></div>
+</form>
+</dialog>
+<?php endif?></div>
 <input type=search placeholder="Hľadať v objednávkach" oninput="document.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase()))">
-<?php foreach(query('SELECT * FROM orders ORDER BY id DESC') as $o):
+<?php
+$orders=query('SELECT * FROM orders WHERE cancelled IS '.($cancelled?'NOT NULL ORDER BY cancelled DESC,id DESC':'NULL ORDER BY id DESC'));
+if(!$orders->rowCount())echo '<p>Žiadne objednávky.</p>';
+foreach($orders as $o):
 $c=json_decode($o['customer'],true);?>
 <article><section>
-<h2>#<?=$o['id']?> · <?=h($c['nick'])?> · <?=money($o['total'])?></h2>
+<h2>#<?=$o['id']?> · <?=h($c['nick']?:$c['name'])?> · <?=money($o['total'])?></h2>
 <?=h($o['created'])?> · <?=h($o['email'])?>
 <p><b><?=$o['paid']?'Zaplatené '.$o['paid']:($o['due']<date('Y-m-d')?'Po splatnosti':'Nezaplatené')?> · <?=$o['cancelled']?'Zrušené '.($o['paid']?'— preveriť vrátenie platby':''):($o['collected']?'Vydané '.$o['collected']:'Nevydané')?></b> · Splatnosť <?=$o['due']?> · <?=$o['mail_sent']?'E-mail odoslaný':'E-mail neodoslaný'?></p>
 <details><summary>Podrobnosti</summary><?=h(implode(' · ',$c))?><?php itemsHtml($o['id']);?></details>

@@ -81,3 +81,23 @@ footer .withdraw{margin:0;color:#ffbd75}
 .quantity-limit{display:block;margin-top:8px;line-height:1.35;color:#81400d}
 .quantity-limit[hidden]{display:none}
 .counter button:disabled{background:#e2dece;color:#706c60;cursor:not-allowed}
+.staffnav{justify-content:flex-start;gap:4px}
+.staffnav a{border-radius:8px;padding:10px 14px}
+.staffnav a:hover{background:#e2ead7}
+.staffnav [aria-current]{background:#133d2e;color:white}
+.staff article{margin-top:14px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;margin:20px 0}
+.metrics div{background:#e6ecd8;border-radius:14px;padding:16px;font-size:14px}
+.metrics div:nth-child(2){background:#fbe2c4}
+.metrics div:last-child{background:#133d2e;color:#fff8e9}
+.metrics strong{display:block;font:normal 30px Anton;margin:6px 0}
+.sales{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sales td,.sales th{padding:10px;text-align:right;border-bottom:1px solid #dedcc6}
+.sales th[scope=row],.sales thead tr:first-child th:first-child{text-align:left}
+.sales thead th{font-size:14px}
+.sales thead th[colspan]{text-align:center}
+.sales td:nth-child(4),.sales td:last-child,.sales tfoot{background:#e6ecd8;font-weight:bold}
+.sales td:nth-child(5),.sales thead th[colspan]{border-left:1px solid #dedcc6}
+#export fieldset{border:1px solid #b7baa4;border-radius:10px;padding:12px}
+#export label{margin-right:20px;cursor:pointer}
+#export form{position:static;text-align:left}

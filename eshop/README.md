@@ -16,6 +16,12 @@ Use a private test deployment with fictitious customer data. An unlisted path is
 4. For mail, run `composer install --no-dev --optimize-autoloader` here on PHP 8.4 with pdo_mysql, DOM, XMLWriter, iconv and mbstring. Upload vendor with the app if Composer is unavailable on the host. Set seller (full legal details), beneficiary, IBAN, SMTP credentials and from address. SMTP uses STARTTLS on port 587.
 5. Open the directory URL for customers and admin.php for staff. No rewrite rules or fixed base URL are needed. Without mail settings or vendor, orders still reserve stock and the admin shows failed delivery. Resend after configuration. Marking paid generates a pickup code. Reissuing a code invalidates the previous one. Enter the code manually or with a keyboard-style scanner, then confirm handover.
 
+## Admin navigation and reports
+
+Administrators see Prehľad, Objednávky, Storná a odstúpenia and Výdaj. Volunteers see only Výdaj. The overview includes uncollected and collected orders. Cancelled orders are excluded from sales and paid cancellations are listed for refund review. Payment status reflects manual confirmation, not account balance. Each pair counts once in sales and consumes both colors in stock. Shirt totals expand by cut and size.
+
+In Objednávky select Exportovať, choose CSV or PDF and optionally include cancelled orders. Exports cover the complete list regardless of the search box. CSV uses UTF-8, semicolons and a decimal comma with one row per order and quantity columns for all variants. With Dompdf installed through Composer, PDF downloads directly. Otherwise choose Save as PDF in the browser print dialog. Both formats contain personal data. Store them securely.
+
 ## Test checklist
 
 - A fresh shop has 85 silver, 85 copper and 300 SWG sets. Order five of each, five pairs and two shirts. Expect €430, 75 silver, 75 copper and 295 sets. Try another pair using the same email. It should be rejected.
@@ -25,7 +31,7 @@ Use a private test deployment with fictitious customer data. An unlisted path is
 
 ## Before launch
 
-Confirm accounting documents, VAT breakdown and numbering, payment QR integration, seller terms and privacy notices. Add operational safeguards including login throttling, audit history, mail retries and backups. Current scope excludes partial payments, refund recording, exports, sales reports and camera scanning. Cancellation of paid orders requires manual refund review. Overdue reservations require manual cancellation. Event dates are fixed for May 2027. Shirt sizes and the single color are provisional. Customer limits use email as an approximation.
+Confirm accounting documents, VAT breakdown and numbering, payment QR integration, seller terms and privacy notices. Add operational safeguards including login throttling, audit history, mail retries and backups. Current scope excludes partial payments, refund recording and camera scanning. Cancellation of paid orders requires manual refund review. Overdue reservations require manual cancellation. Event dates are fixed for May 2027. Shirt sizes and the single color are provisional. Customer limits use email as an approximation.
 
 ## Storefront content
 
@@ -33,7 +39,7 @@ Confirm accounting documents, VAT breakdown and numbering, payment QR integratio
 
 1. Back up the database, pause checkout and staff edits, and keep the existing config.php. If the previous legal upgrade is missing, import upgrade-legal.sql first.
 2. If products still has the stock column, import upgrade-capacity.sql once from phpMyAdmin in the selected database. This requires ALTER permissions. Never reimport schema.sql on a populated shop.
-3. Deploy the PHP files including layout.php and all policies-*.php translations, shop.css and shop.js. Keep SQL files out of the web root.
+3. Deploy the PHP files including reports.php, layout.php and all policies-*.php translations, shop.css and shop.js. Keep SQL files out of the web root.
 4. Check capacities in Ceny a dostupnosť before reopening. The upgrade adds outstanding allocations back to the old remaining amounts, including collected orders and both halves of a pair. It cannot infer units lost to previous manual deletions. If the original production totals still apply, set silver and copper to 85 each and SWG to 300. Use Uložiť zmeny once.
 
 A cancellation releases units through the availability calculation. In a test database, deleting an order with foreign key checks enabled also deletes its item rows. Withdrawal notices remain independent records. Use cancellation for real orders to preserve history.
