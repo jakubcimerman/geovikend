@@ -17,5 +17,5 @@ IČO: 36 018 864
 DIČ: 2020091018
 IČ DPH: SK2020091018
 Obchodný register Okresného súdu Banská Bystrica, oddiel Sro, vložka č. 4315/S', 'beneficiary'=>'', 'iban'=>'',
- 'smtp_host'=>'','smtp_user'=>'','smtp_password'=>'','from'=>'',
+ 'smtp_host'=>'smtp.gmail.com','smtp_user'=>'gc.stredoslovaci@gmail.com','smtp_password'=>'','from'=>'gc.stredoslovaci@gmail.com',
 ];

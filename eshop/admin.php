@@ -27,7 +27,11 @@ if($post){
         }
         if($action==='logout'){session_destroy();header('Location: admin.php');exit;}
         if(!$role||($role!=='admin'&&!in_array($action,['lookup','collect'],true)))exit;
-        if($action==='export'){
+        if($action==='test_mail'){
+            $page='overview';
+            sendTestMail();
+            $msg='SMTP server prijal testovaciu správu. Skontrolujte poštu na adrese '.$config['from'].'.';
+        }elseif($action==='export'){
             $format=$_POST['format']??'';
             if(!in_array($format,['csv','pdf'],true))throw new DomainException('Neplatný formát.');
             exportOrders($format,isset($_POST['include_cancelled']));
@@ -189,6 +193,20 @@ foreach($requests as $w):?>
 </form></details>
 <?php endforeach?></section>
 <?php elseif($page==='overview'): salesOverview();?>
+<section><details>
+<summary>Test odosielania e-mailov</summary>
+<?php if($problem=smtpProblem()):?>
+<p><?=h($problem)?></p>
+<?php else:?>
+<form method=post class=row><?php field()?>
+<span>Odosielateľ aj príjemca: <?=h($config['from'])?></span>
+<button name=action value=test_mail>Odoslať testovací e-mail</button>
+</form>
+<?php endif?>
+<?php if(empty($config['beneficiary'])||empty($config['iban'])):?>
+<p>Na odosielanie objednávok s platobnými údajmi doplňte v config.php príjemcu platby (beneficiary) a IBAN.</p>
+<?php endif?>
+</details></section>
 <section><details id="inventory"  <?=!empty($_SESSION['inventory_open'])?'open':''?>>
 <summary>Ceny a dostupnosť</summary>
 <p>Kapacita zahŕňa aj objednané a vydané kusy. Pár odpočíta jeden kus z každej farby.</p>

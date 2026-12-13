@@ -59,3 +59,9 @@ The order email attaches the checkout language version of the terms, returns and
 For gallery photos upload numbered files like photos/copper/01.webp and photos/copper/02.jpg. Folder names are copper, silver, pair, swg and shirt. Lowercase jpg, jpeg, webp and png are supported. The first file in natural name order is the thumbnail. Use only public product photos. Empty folders use placeholders.
 
 See [the launch checklist](launch-checklist.md) for missing legal content and features.
+
+## Gmail test
+
+Use smtp.gmail.com on port 587 with STARTTLS. Set smtp_user and from to the sending Gmail address. Enable Google two-step verification and create a dedicated app password at https://myaccount.google.com/apppasswords. Enter it only in smtp_password in the private config.php. Keep account credentials out of Git and upload archives. Revoke the app password if it is exposed.
+
+Deploy admin.php, mail.php and the entire vendor directory. Under Prehľad open Test odosielania e-mailov. The button sends a single message from the configured address to itself without creating an order. Check Gmail's Sent folder. SMTP acceptance alone does not confirm delivery. Confirm seller, beneficiary and iban before testing the full order flow. Use a controlled customer mailbox. Sending through Gmail stores order emails and attachments there, so review access and retention before public use.

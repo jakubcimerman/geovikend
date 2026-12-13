@@ -20,7 +20,7 @@ function receipt($o){
 }
 function notifyBuyer($o,$token=null){
     global $config,$lang;
-    if(!$config['seller']||!$config['smtp_host']||!$config['iban']||!is_file(__DIR__.'/vendor/autoload.php'))return false;
+    if(smtpProblem()||!$config['seller']||(!$token&&(!$config['iban']||!$config['beneficiary'])))return false;
     $prev=$lang;
     try{
         $lang=$o['lang'];
@@ -46,30 +46,60 @@ function notifyBuyer($o,$token=null){
     finally{$lang=$prev;}
 }
 
+function smtpProblem(){
+    global $config;
+    if(!is_file(__DIR__.'/vendor/autoload.php'))return 'Chýba priečinok vendor s knižnicami.';
+    if(!extension_loaded('openssl'))return 'Na serveri chýba rozšírenie OpenSSL.';
+    if(empty($config['smtp_host'])||empty($config['smtp_user'])||!filter_var($config['from']??'',FILTER_VALIDATE_EMAIL))
+        return 'Skontrolujte nastavenia smtp_host, smtp_user a from.';
+    if(trim($config['smtp_password']??'')==='')return 'V config.php chýba heslo pre SMTP (smtp_password).';
+    return '';
+}
+
+function sendTestMail(){
+    global $config;
+    if($problem=smtpProblem())throw new DomainException($problem);
+    try{
+        $m=mailer($config['from']);
+        $m->Subject='GeoVíkend · Test odosielania '.date('d.m.Y H:i:s');
+        $m->isHTML(false);
+        $m->Body='Toto je skúšobná správa z obchodu GeoVíkend. Nebola vytvorená žiadna objednávka.';
+        $m->send();
+    }catch(Throwable $e){
+        // Never put raw SMTP diagnostics or credentials into the admin page.
+        $reason=str_contains(strtolower($e->getMessage()),'authenticat')
+            ?'Overenie zlyhalo. Skontrolujte účet a heslo aplikácie.'
+            :'Správu sa nepodarilo odoslať. Skontrolujte SMTP, pripojenie a nastavenia účtu.';
+        throw new DomainException($reason);
+    }
+}
+
 function mailer($email){
     global $config;
-        require_once __DIR__.'/vendor/autoload.php';
-        $m=new PHPMailer(true);
-        $m->isSMTP();
-        $m->Host=$config['smtp_host'];
-        $m->Port=587;
-        $m->SMTPAuth=true;
-        $m->SMTPSecure=PHPMailer::ENCRYPTION_STARTTLS;
-        $m->Username=$config['smtp_user'];
-        $m->Password=$config['smtp_password'];
-        $m->CharSet='UTF-8';
-        $m->setFrom($config['from'],'GeoVíkend');
-        $m->addAddress($email);
-        $m->isHTML();
-        if(filter_var(publicEmail(),FILTER_VALIDATE_EMAIL)) $m->addReplyTo(publicEmail());
-        return $m;
+    require_once __DIR__.'/vendor/autoload.php';
+    $m=new PHPMailer(true);
+    $m->isSMTP();
+    $m->Host=$config['smtp_host'];
+    $m->Port=587;
+    $m->Timeout=15;
+    $m->SMTPAuth=true;
+    $m->SMTPSecure=PHPMailer::ENCRYPTION_STARTTLS;
+    $m->Username=$config['smtp_user'];
+    $m->Password=$config['smtp_host']==='smtp.gmail.com'
+        ?str_replace(' ','',trim($config['smtp_password'])):$config['smtp_password'];
+    $m->CharSet='UTF-8';
+    $m->setFrom($config['from'],'GeoVíkend');
+    $m->addAddress($email);
+    $m->isHTML();
+    if(filter_var(publicEmail(),FILTER_VALIDATE_EMAIL)) $m->addReplyTo(publicEmail());
+    return $m;
 }
 function withdrawalReceipt($w){
     return $w['notice']."\n".$w['name']."\n".$w['email']."\n".$w['submitted'];
 }
 function sendWithdrawal($w){
     global $config;
-    if(!$config['smtp_host']||!is_file(__DIR__.'/vendor/autoload.php'))return false;
+    if(smtpProblem())return false;
     try{
         $m=mailer($w['email']);
         $m->Subject='GeoVíkend · Odstúpenie od zmluvy #'.$w['order_id'];
