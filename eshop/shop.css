@@ -135,3 +135,12 @@ html.scanning,html.scanning body{overflow:hidden;overscroll-behavior:none}
 #pickupCode{flex:1;min-width:0;text-transform:uppercase;min-height:50px}
 #scanStatus:empty{display:none}
 #lookup{margin-top:20px;border-top:1px solid #d9c7a3;padding-top:16px}
+.order-tools .filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.filters button,#clearOrders{background:#fff8e9;color:#133d2e;border:1px solid #c8c8ab;font-size:15px;padding:10px 12px}
+.filters button:hover,#clearOrders:hover{border-color:#4e7a4f}
+.filters [aria-pressed=true]{color:white;background:#133d2e;border-color:#133d2e}
+.filters span{display:inline-block;background:#e6ecd8;color:#133d2e;min-width:24px;padding:1px 5px;border-radius:20px;margin-left:4px}
+.filters [data-filter=overdue] span{background:#ffdfbc;color:#753206}
+.order-tools .row{justify-content:flex-start;gap:14px}
+#orderSearch{flex:1 1 270px;max-width:420px}
+#orderCount{font-size:15px}

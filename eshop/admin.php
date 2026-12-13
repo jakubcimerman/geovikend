@@ -2,6 +2,12 @@
 require __DIR__.'/init.php';
 require __DIR__.'/mail.php';
 $role=$_SESSION['role']??'';
+$orderFilters=[
+    'all'=>'Všetky', 'unpaid'=>'Nezaplatené', 'overdue'=>'Po splatnosti',
+    'paid'=>'Zaplatené', 'pending'=>'Nevydané', 'collected'=>'Vydané'
+];
+$filter=$_GET['filter']??'all';
+if(!is_string($filter)||!isset($orderFilters[$filter]))$filter='all';
 $msg='';
 $pages=['overview'=>'Prehľad','orders'=>'Objednávky','cancellations'=>'Storná a odstúpenia','pickup'=>'Výdaj'];
 $page=$_GET['page']??'overview';
@@ -115,7 +121,8 @@ if($post){
     }
     if(!isset($match)){
         $_SESSION['msg']=$msg;
-        header('Location: admin.php?page='.$page,true,303);exit;
+        $suffix=$page==='orders'&&$filter!=='all'?'&filter='.$filter:'';
+        header('Location: admin.php?page='.$page.$suffix,true,303);exit;
     }
 }
 function snapshot($products){
@@ -126,7 +133,7 @@ function itemsHtml($id){
 }
 ?>
 <!doctype html><html lang=sk><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=scan2"><main class=staff><h1>Správa obchodu</h1>
+<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=orders1"><main class=staff><h1>Správa obchodu</h1>
 <?php
 $success=!empty($_SESSION['pickup_success']);
 $restart=$success&&!empty($_SESSION['restart_camera']);
@@ -287,7 +294,7 @@ $cancelled=$page==='cancellations';?>
 <button type=button onclick="document.querySelector('#export').showModal()">Exportovať</button>
 <dialog id=export aria-labelledby=exportTitle>
 <h2 id=exportTitle>Export objednávok</h2>
-<p>Export zahŕňa celý zoznam bez ohľadu na vyhľadávanie.</p>
+<p>Export zahŕňa celý zoznam bez ohľadu na filter a vyhľadávanie.</p>
 <form method=post>
 <?php field()?>
 <input type=hidden name=action value=export>
@@ -301,20 +308,78 @@ $cancelled=$page==='cancellations';?>
 </form>
 </dialog>
 <?php endif?></div>
-<input type=search placeholder="Hľadať v objednávkach" oninput="document.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase()))">
+<div class=order-tools>
+<?php if(!$cancelled):?>
+<div class=filters role=group aria-label="Filter objednávok">
+<?php foreach($orderFilters as $key=>$label):?>
+<button type=button data-filter="<?=$key?>" aria-pressed="<?=$filter===$key?'true':'false'?>"><?=$label?> <span></span></button>
+<?php endforeach?>
+</div>
+<?php endif?>
+<div class=row>
+<input type=search id=orderSearch placeholder="Číslo, meno, GC nick, e-mail…" aria-label="Hľadať v objednávkach">
+<span id=orderCount role=status></span>
+<button type=button id=clearOrders hidden>Zrušiť filtre</button>
+</div>
+</div>
 <?php
+$today=date('Y-m-d');
 $orders=query('SELECT * FROM orders WHERE cancelled IS '.($cancelled?'NOT NULL ORDER BY cancelled DESC,id DESC':'NULL ORDER BY id DESC'));
-if(!$orders->rowCount())echo '<p>Žiadne objednávky.</p>';
 foreach($orders as $o):
-$c=json_decode($o['customer'],true);?>
-<article><section>
+$c=json_decode($o['customer'],true);
+$overdue=!$cancelled&&!$o['paid']&&$o['due']<$today;
+$states=['all',$o['paid']?'paid':'unpaid',$o['collected']?'collected':'pending'];
+if($overdue)$states[]='overdue';
+?>
+<article data-states="<?=implode(' ',$states)?>"><section><div class=order-info>
 <h2>#<?=$o['id']?> · <?=h($c['nick']?:$c['name'])?> · <?=money($o['total'])?></h2>
 <?=h($o['created'])?> · <?=h($o['email'])?>
-<p><b><?=$o['paid']?'Zaplatené '.$o['paid']:($o['due']<date('Y-m-d')?'Po splatnosti':'Nezaplatené')?> · <?=$o['cancelled']?'Zrušené '.($o['paid']?'— preveriť vrátenie platby':''):($o['collected']?'Vydané '.$o['collected']:'Nevydané')?></b> · Splatnosť <?=$o['due']?> · <?=$o['mail_sent']?'E-mail odoslaný':'E-mail neodoslaný'?></p>
-<details><summary>Podrobnosti</summary><?=h(implode(' · ',$c))?><?php itemsHtml($o['id']);?></details>
+<p><b><?=$o['paid']?'Zaplatené '.$o['paid']:($overdue?'Po splatnosti':'Nezaplatené')?> · <?=$o['cancelled']?'Zrušené '.($o['paid']?'— preveriť vrátenie platby':''):($o['collected']?'Vydané '.$o['collected']:'Nevydané')?></b> · Splatnosť <?=$o['due']?> · <?=$o['mail_sent']?'E-mail odoslaný':'E-mail neodoslaný'?></p>
+<details><summary>Podrobnosti</summary><?=h(implode(' · ',$c))?><?php itemsHtml($o['id']);?></details></div>
 <?php if(!$o['collected']&&!$o['cancelled']):?>
 <form method=post class=row onsubmit="return confirm('Potvrdiť akciu?')"><?php field();?><input type=hidden name=id value="<?=$o['id']?>">
 <?php if(!$o['paid']):?><button name=action value=paid>Označiť ako zaplatené</button><?php endif?>
 <button name=action value=resend><?=$o['paid']?'Nahradiť kód a odoslať':'Znova odoslať'?></button>
 <button name=action value=cancel>Zrušiť objednávku</button></form><?php endif?>
-</section></article><?php endforeach;endif?></main></html>
+</section></article><?php endforeach?>
+<script>
+const search=document.getElementById('orderSearch');
+const reset=document.getElementById('clearOrders');
+const filters=[...document.querySelectorAll('[data-filter]')];
+const normalize=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const orders=[...document.querySelectorAll('article[data-states]')].map(card=>({
+    card,states:card.dataset.states.split(' '),
+    text:normalize(card.querySelector('.order-info').textContent)
+}));
+let selected=filters.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.filter??'all';
+function showOrders(){
+    const term=normalize(search.value.trim());
+    const counts={};
+    for(const {card,states,text} of orders){
+        const matches=text.includes(term);
+        if(matches)for(const state of states)counts[state]=(counts[state]??0)+1;
+        card.hidden=!matches||!states.includes(selected);
+    }
+    for(const button of filters){
+        button.setAttribute('aria-pressed',String(button.dataset.filter===selected));
+        button.querySelector('span').textContent=counts[button.dataset.filter]??0;
+    }
+    const shown=counts[selected]??0;
+    document.getElementById('orderCount').textContent=shown?'Zobrazené: '+shown+' z '+orders.length:'Žiadne objednávky.';
+    reset.hidden=!term&&selected==='all';
+}
+function selectFilter(value){
+    selected=value;
+    const url=new URL(location.href);
+    if(value==='all')url.searchParams.delete('filter');
+    else url.searchParams.set('filter',value);
+    history.replaceState(null,'',url);
+    showOrders();
+}
+for(const button of filters)button.addEventListener('click',()=>selectFilter(button.dataset.filter));
+search.addEventListener('input',showOrders);
+reset.addEventListener('click',()=>{search.value='';selectFilter('all');search.focus()});
+window.addEventListener('pageshow',showOrders);
+showOrders();
+</script>
+<?php endif?></main></html>
