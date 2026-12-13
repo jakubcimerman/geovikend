@@ -9,7 +9,7 @@ if($post){
         if(!hash_equals($key,$_POST['key']??'')) throw new DomainException('invalid');
         foreach($fields as $f){
             $c[$f]=trim($_POST[$f]??'');
-            if(($f!=='note'&&$c[$f]==='')||strlen($c[$f])>254) throw new DomainException('invalid');
+            if((!in_array($f,['note','nick'],true)&&$c[$f]==='')||strlen($c[$f])>254) throw new DomainException('invalid');
         }
         if(!filter_var($c['email'],FILTER_VALIDATE_EMAIL)) throw new DomainException('invalid');
         $id=reserve($_POST['q']??[],$c,$key,$_POST['price']??[]);
@@ -41,12 +41,14 @@ function counter($code,$price,$label){
 <p><?=t('methods')?></p>
 <details><summary><?=t('pickup')?></summary><p><?=t('how')?></p></details>
 <details><summary><?=t('cancel')?></summary><p><?=t('withdraw')?></p><p><?=t('refund')?></p></details>
-<?php $email=($config['contact_email']??'')?:($config['from']??'');
-if($config['seller']||$email||!empty($config['contact_phone'])):?>
-<p><b><?=t('seller')?></b><br><?=nl2br(h($config['seller']))?>
-<?php if(filter_var($email,FILTER_VALIDATE_EMAIL)):?><br><a href="mailto:<?=h($email)?>"><?=h($email)?></a><?php endif?>
-<?=h($config['contact_phone']??'')?></p>
-<?php endif?>
+<nav class=policies>
+<?php foreach(['terms','privacy','complaints','withdrawal'] as $doc):?>
+<a target="_blank" rel="noopener" href="legal.php?doc=<?=$doc?>"><?=t($doc)?> (SK)</a>
+<?php endforeach?>
+</nav>
+<a class=withdraw href="withdraw.php?lang=<?=$lang?>"><?=t('start')?></a>
+<p><b><?=t('seller')?></b><br><?=nl2br(h($config['seller']?:'[Doplniť údaje predávajúceho]'))?>
+<?php if(filter_var(publicEmail(),FILTER_VALIDATE_EMAIL)):?><br><a href="mailto:<?=h(publicEmail())?>"><?=h(publicEmail())?></a><?php endif?></p>
 </section>
 <?php if(isset($_GET['done'],$_SESSION['last'])): $o=order($_SESSION['last']);?>
 <section><?=receipt($o)?>
@@ -70,6 +72,7 @@ $urls=array_values(array_map(fn($path)=>"photos/$s/".rawurlencode(basename($path
 <?php if($urls):?><img src="<?=h($urls[0])?>" alt="">
 <?php else:?><span class=art aria-hidden=true><?php if($s==='shirt'):?>★<?php else:?><i>GV</i><?php if($s==='pair'):?><i>GV</i><?php endif;endif?></span><?php endif?>
 <span class=title><?=t($s)?> ↗</span></button><strong><?=money($r['cents'])?></strong>
+<p><?=nl2br(h(trim(productInfo($s))?:'[Doplniť popis a výrobcu]'))?></p>
 <?php if($s==='shirt'):foreach(CUTS as $cut):?>
 <details><summary><?=t($cut)?></summary><?php foreach(SIZES as $size):?>
 <div class=row><?=$size?><?php counter("shirt-$cut-$size",$r['cents'],t($cut).' '.$size);?></div>
@@ -78,8 +81,12 @@ $urls=array_values(array_map(fn($path)=>"photos/$s/".rawurlencode(basename($path
 <?php if($r['stock'])counter($s,$r['cents'],t($s));endif?>
 </section><?php endforeach?></div>
 <section><h2><?=t('billing')?></h2><div class=fields>
-<?php foreach($fields as $f):?><label><?=t($f)?><input name="<?=$f?>" type="<?=$f==='email'?'email':'text'?>" value="<?=h($_POST[$f]??'')?>" <?=$f==='note'?'':'required'?>></label><?php endforeach?>
+<?php foreach($fields as $f):?><label><?=t($f)?><?=$f==='nick'?' ('.t('optional').')':''?><input name="<?=$f?>" type="<?=$f==='email'?'email':'text'?>" value="<?=h($_POST[$f]??'')?>" <?=in_array($f,['note','nick'],true)?'':'required'?>></label><?php endforeach?>
 </div><p><?=t('private')?></p>
+<a href="legal.php?doc=privacy" target="_blank" rel="noopener"><?=t('privacy')?> (SK)</a>
+<h2><?=t('review')?></h2><div id="summary" aria-live="polite"></div>
+<p><?=t('methods')?> · 29. 5. 2027 · Banská Bystrica <?=h($config['pickup']??'')?></p>
+<a href="legal.php?doc=terms" target="_blank" rel="noopener"><?=t('terms')?> (SK)</a>
 <p><?=t('pay')?> <b><?=date('d.m.Y',strtotime($due))?></b></p>
 <div class=row><strong><?=t('total')?> · <output></output></strong><button><?=t('buy')?></button></div></section></form>
 <?php endif?></main>

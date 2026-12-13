@@ -8,6 +8,17 @@ try {
 function total(){
   const output=document.querySelector('output');
   if(!output)return;
+  const summary=document.querySelector('#summary');
+  summary.replaceChildren();
+  for(const field of document.querySelectorAll('[data-price]')){
+    if(!(field.valueAsNumber>0))continue;
+    const line=document.createElement('p');
+    const product=field.closest('section').querySelector('.title').textContent.replace(' ↗','');
+    const variant=field.closest('details')?' · '+field.getAttribute('aria-label'):'';
+    const cost=(field.value*field.dataset.price/100).toLocaleString(lang,{style:'currency',currency:'EUR'});
+    line.textContent=field.value+' × '+product+variant+' · '+cost;
+    summary.append(line);
+  }
   const cents=[...document.querySelectorAll('[data-price]')].reduce((sum,i)=>sum+i.value*i.dataset.price,0);
   output.value=(cents/100).toLocaleString(lang,{style:'currency',currency:'EUR'});
 }

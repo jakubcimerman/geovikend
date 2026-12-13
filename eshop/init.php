@@ -15,3 +15,4 @@ if(!$config){http_response_code(503);exit('Configure config.php and import schem
 $db=new PDO($config['dsn'],$config['user'],$config['password'],[
  PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]);
 $lang='sk';
+require_once __DIR__.'/policies.php';

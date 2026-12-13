@@ -23,20 +23,8 @@ function notifyBuyer($o,$token=null){
     if(!$config['seller']||!$config['smtp_host']||!$config['iban']||!is_file(__DIR__.'/vendor/autoload.php'))return false;
     $prev=$lang;
     try{
-        require_once __DIR__.'/vendor/autoload.php';
         $lang=$o['lang'];
-        $m=new PHPMailer(true);
-        $m->isSMTP();
-        $m->Host=$config['smtp_host'];
-        $m->Port=587;
-        $m->SMTPAuth=true;
-        $m->SMTPSecure=PHPMailer::ENCRYPTION_STARTTLS;
-        $m->Username=$config['smtp_user'];
-        $m->Password=$config['smtp_password'];
-        $m->CharSet='UTF-8';
-        $m->setFrom($config['from'],'GeoVíkend');
-        $m->addAddress($o['email']);
-        $m->isHTML();
+        $m=mailer($o['email']);
         $m->Subject='GeoVíkend · '.t($token?'code':'done').' #'.$o['id'];
         $m->Body=receipt($o);
         if($token){
@@ -50,7 +38,45 @@ function notifyBuyer($o,$token=null){
             $pdf->render();
             $m->addStringAttachment($pdf->output(),'proforma.pdf','base64','application/pdf');
         }
+        if(!$token&&!empty($o['terms_snapshot'])){
+            $m->addStringAttachment($o['terms_snapshot'],'podmienky.txt','base64','text/plain; charset=UTF-8');
+        }
         return $m->send();
     }catch(Throwable $e){error_log('Mail failed for order '.$o['id'].' '.get_class($e)); return false;}
     finally{$lang=$prev;}
+}
+
+function mailer($email){
+    global $config;
+        require_once __DIR__.'/vendor/autoload.php';
+        $m=new PHPMailer(true);
+        $m->isSMTP();
+        $m->Host=$config['smtp_host'];
+        $m->Port=587;
+        $m->SMTPAuth=true;
+        $m->SMTPSecure=PHPMailer::ENCRYPTION_STARTTLS;
+        $m->Username=$config['smtp_user'];
+        $m->Password=$config['smtp_password'];
+        $m->CharSet='UTF-8';
+        $m->setFrom($config['from'],'GeoVíkend');
+        $m->addAddress($email);
+        $m->isHTML();
+        if(filter_var(publicEmail(),FILTER_VALIDATE_EMAIL)) $m->addReplyTo(publicEmail());
+        return $m;
+}
+function withdrawalReceipt($w){
+    return $w['notice']."\n".$w['name']."\n".$w['email']."\n".$w['submitted'];
+}
+function sendWithdrawal($w){
+    global $config;
+    if(!$config['smtp_host']||!is_file(__DIR__.'/vendor/autoload.php'))return false;
+    try{
+        $m=mailer($w['email']);
+        $m->Subject='GeoVíkend · Odstúpenie od zmluvy #'.$w['order_id'];
+        $m->isHTML(false);
+        $m->Body="Potvrdenie o prijatí oznámenia\n\n".withdrawalReceipt($w);
+        $sent=$m->send();
+    }catch(Throwable $e){return false;}
+    if($sent)query('UPDATE withdrawals SET sent=1 WHERE id=?',[$w['id']]);
+    return $sent;
 }

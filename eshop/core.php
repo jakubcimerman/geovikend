@@ -60,8 +60,8 @@ function reserve($cart,$customer,$key,$prices){
         if($p[$sku]['stock']<$qty) throw new DomainException('changed');
         query('UPDATE products SET stock=stock-? WHERE sku=?',[$qty,$sku]);
     }
-    query('INSERT INTO orders(request_key,email,customer,lang,total,created,due) VALUES(?,?,?,?,?,?,?)',
-        [$key,$customer['email'],json_encode($customer,JSON_THROW_ON_ERROR),$lang,$total,$today->format('Y-m-d H:i:s'),$due]);
+    query('INSERT INTO orders(request_key,email,customer,lang,total,created,due,terms_snapshot) VALUES(?,?,?,?,?,?,?,?)',
+        [$key,$customer['email'],json_encode($customer,JSON_THROW_ON_ERROR),$lang,$total,$today->format('Y-m-d H:i:s'),$due,termsSnapshot()]);
     $id=$db->lastInsertId();
     foreach($items as $l) query('INSERT INTO items VALUES(?,?,?,?,?)',[$id,...array_values($l)]);
     $db->commit();

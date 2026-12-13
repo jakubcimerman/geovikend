@@ -43,3 +43,15 @@ function t($key){
     global $words,$lang;
     return explode('|',$words[$key])[array_search($lang,LANGS,true)];
 }
+$words+=[
+'terms'=>'Obchodné podmienky|Terms|Obchodní podmínky|AGB|Regulamin|Feltételek',
+'privacy'=>'Ochrana osobných údajov|Privacy|Ochrana osobních údajů|Datenschutz|Prywatność|Adatvédelem',
+'complaints'=>'Reklamácie|Complaints|Reklamace|Reklamationen|Reklamacje|Panaszok',
+'withdrawal'=>'Poučenie a vzorový formulár|Withdrawal instructions and template|Poučení a vzorový formulář|Widerrufsbelehrung und Musterformular|Pouczenie i formularz|Elállási tájékoztató és minta',
+'start'=>'Odstúpiť od zmluvy tu|Withdraw from the contract here|Odstoupit od smlouvy zde|Hier Vertrag widerrufen|Odstąp od umowy tutaj|Elállás a szerződéstől itt',
+'confirm'=>'Potvrdiť odstúpenie od zmluvy|Confirm withdrawal|Potvrdit odstoupení od smlouvy|Widerruf bestätigen|Potwierdź odstąpienie|Elállás megerősítése',
+'review'=>'Súhrn objednávky|Order summary|Souhrn objednávky|Bestellübersicht|Podsumowanie zamówienia|Rendelés összesítése',
+'received'=>'Odstúpenie sme prijali.|Withdrawal received.|Odstoupení jsme přijali.|Widerruf eingegangen.|Otrzymaliśmy odstąpienie.|Az elállást megkaptuk.',
+'failed'=>'E-mail sa nepodarilo odoslať. Uložte si potvrdenie.|Email failed. Save this receipt.|E-mail se nepodařilo odeslat. Uložte si potvrzení.|E-Mail fehlgeschlagen. Bestätigung speichern.|Nie wysłano e-maila. Zapisz potwierdzenie.|Sikertelen e-mail. Mentse el az igazolást.',
+'optional'=>'voliteľné|optional|volitelné|optional|opcjonalne|nem kötelező',
+];

@@ -47,3 +47,7 @@ dialog .art{height:260px}
 dialog i{width:125px;font-size:46px}
 dialog img{width:100%;max-height:65vh;object-fit:contain}
 dialog form{position:sticky;bottom:0;text-align:right;margin-top:12px}
+.policies{justify-content:flex-start;gap:12px 24px}
+.policies a{padding:0;text-decoration:underline}
+.withdraw{display:inline-block;margin:16px 0 0;background:#133d2e;color:white;font-weight:bold;padding:10px 14px;border-radius:8px}
+@media print{button,.withdraw,nav{display:none}body,section{background:white;color:black;box-shadow:none}}

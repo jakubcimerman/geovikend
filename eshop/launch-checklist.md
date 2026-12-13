@@ -1,6 +1,6 @@
 # Slovak consumer shop launch checklist
 
-Reviewed 12 December 2026 for May 2027 event pickup. This is a working checklist for the seller and legal reviewer. The current storefront covers only part of it. Review again before opening sales, particularly if targeting consumers outside Slovakia.
+Reviewed 13 December 2026 for May 2027 event pickup. This is a working checklist for the seller and legal reviewer. The current storefront covers only part of it. Review again before opening sales, particularly if targeting consumers outside Slovakia.
 
 ## Public seller and contract information
 
@@ -14,7 +14,7 @@ Sources include the [Electronic Commerce Act, sections 4–5](https://www.slov-l
 
 - Event pickup does not by itself turn an online goods purchase into an event ticket. Plan for withdrawal before pickup and ordinarily within 14 days after receipt. Verify any genuine personalization exception individually. Do not assume that standard shirt sizes or production after ordering qualify.
 - Publish withdrawal instructions and the statutory model form (Annex 2), recipient, return address, deadlines, return costs and refund method. Explain any relevant exceptions. For an eligible paid order refund within 14 days of notice, generally via the original payment method. For collected goods the seller can generally wait for the goods or dispatch evidence, whichever comes first, unless offering collection.
-- Implement a prominently accessible **Odstúpiť od zmluvy tu** function even after sales close. Allow name, contract identification and electronic confirmation destination. Provide a distinct confirmation action, record the submission and promptly send its contents and timestamp on a durable medium. Route notices to staff for review. Do not let a public form automatically restock goods or trigger payments.
+- Verify the implemented **Odstúpiť od zmluvy tu** function even after sales close. Allow name, contract identification and electronic confirmation destination. Provide a distinct confirmation action, record the submission and promptly send its contents and timestamp on a durable medium. Route notices to staff for review. Do not let a public form automatically restock goods or trigger payments.
 - Separately explain defect rights, where and how to submit complaints, handling procedures and alternative dispute resolution including the relevant entity and link. Display the prescribed harmonised legal guarantee notice prominently.
 
 See [Consumer Protection Act, sections 19–22](https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2024/108/), [section 20a amendment](https://static.slov-lex.sk/static/SK/ZZ/2025/311/vyhlasene_znenie.print.html) and [guarantee notice amendment](https://static.slov-lex.sk/static/SK/ZZ/2025/310/vyhlasene_znenie.print.html).
@@ -22,4 +22,10 @@ See [Consumer Protection Act, sections 19–22](https://www.slov-lex.sk/ezbierky
 ## Product offers and privacy
 
 - Replace placeholders with real product images and identifiers, descriptions, set contents, dimensions and materials. Include manufacturer identity and postal and electronic contact, the responsible EU operator where required, and applicable warnings. Obtain actual shirt fibre composition and display it before purchase. See [GPSR article 19](https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng) and [Textile Regulation article 16](https://eur-lex.europa.eu/eli/reg/2011/1007/oj/eng).
-- Link a privacy notice at collection. Identify the controller, contacts, purposes and legal bases, recipients including hosting/mail providers, transfers if relevant, retention periods, rights and complaint route. Explain required data and consequences of omission. Check whether GC nick really needs to be mandatory. Review session cookies, language storage and any future analytics. See [GDPR articles 5 and 13](https://eur-lex.europa.eu/legal-content/SK/TXT/?uri=CELEX%3A02016R0679-20160504).
+- Link a privacy notice at collection. Identify the controller, contacts, purposes and legal bases, recipients including hosting/mail providers, transfers if relevant, retention periods, rights and complaint route. Explain required data and consequences of omission. GC nick is optional. Review session cookies, language storage and any future analytics. See [GDPR articles 5 and 13](https://eur-lex.europa.eu/legal-content/SK/TXT/?uri=CELEX%3A02016R0679-20160504).
+
+## Prototype status, 13 December 2026
+
+The storefront currently displays email only by request. Resolve the phone requirement under section 5(1)(c) before opening. See the [Slovak statute](https://static.slov-lex.sk/static/SK/ZZ/2024/108/20260927.print.html). No customer telephone is required by this design.
+
+Review the Slovak drafts in policies.php with the seller, especially contract formation on email confirmation, direct return costs, payment deadline and late payments, privacy retention, the competent authority, the statutory withdrawal template and any international sales. Verify [defect rights](https://static.slov-lex.sk/pdf/SK/ZZ/1964/40/ZZ_1964_40_20240701.pdf#page=78) and [SOI dispute resolution](https://www.soi.sk/alternativne-riesenie-spotrebitelskych-sporov/pravidla-ars). Add the prescribed guarantee notice. Test actual SMTP delivery and address acknowledgement failures or mismatched email destinations without delay. Test checkout with scripts enabled and ensure the order summary is available before binding orders in supported browsers.

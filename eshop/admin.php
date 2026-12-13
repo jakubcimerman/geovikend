@@ -32,6 +32,15 @@ if($post){
                 unset($match);
                 $msg='Vydané.';
             }
+        }elseif(in_array($action,['resolve','receipt'],true)){
+            $w=query('SELECT * FROM withdrawals WHERE id=?',[$id])->fetch();
+            if(!$w)throw new DomainException('Oznámenie sa nenašlo.');
+            if($action==='receipt'){
+                $msg=sendWithdrawal($w)?'Potvrdenie odoslané.':'E-mail neodoslaný.';
+            }else{
+                query('UPDATE withdrawals SET handled=NOW() WHERE id=? AND handled IS NULL',[$id]);
+                $msg='Oznámenie vybavené. Objednávka ani platba sa nezmenili.';
+            }
         }elseif($action==='product'){
             $price=str_replace(',','.',$_POST['price']);
             if(!preg_match('/^[0-9]{1,5}(\.\d{1,2})?$/D',$price)||$price<=0)throw new DomainException('Neplatná cena.');
@@ -110,6 +119,18 @@ function itemsHtml($id){
 <?php itemsHtml($match['id']);?><button name=action value=collect>Potvrdiť vydanie</button> <a href=admin.php>Späť</a>
 <?php else:?><button name=action value=lookup>Overiť</button><?php endif?></form></section>
 <?php if($role==='admin'):?>
+<section><h2>Odstúpenia od zmluvy</h2>
+<p>Overte totožnosť a rozsah odstúpenia. Zrušenie objednávky, vrátenie tovaru a platby riešte zvlášť.</p>
+<?php foreach(query('SELECT * FROM withdrawals ORDER BY handled IS NULL DESC,id DESC') as $w):?>
+<details <?=$w['handled']?'':'open'?>>
+<summary>#<?=$w['order_id']?> · <?=h($w['submitted'])?> · <?=$w['handled']?'Vybavené':'Na kontrolu'?> · <?=$w['sent']?'Potvrdené e-mailom':'E-mail neodoslaný'?></summary>
+<p><?=nl2br(h(withdrawalReceipt($w)))?></p>
+<form method=post class=row onsubmit="return confirm('Potvrdiť akciu?')"><?php field()?>
+<input type=hidden name=id value="<?=$w['id']?>">
+<button name=action value=receipt>Odoslať potvrdenie</button>
+<?php if(!$w['handled']):?><button name=action value=resolve>Označiť ako vybavené</button><?php endif?>
+</form></details>
+<?php endforeach?></section>
 <section><details id="inventory"><summary>Ceny a dostupnosť</summary>
 <p>Celkový počet zahŕňa aj objednané a vydané kusy. Pár odpočíta jeden kus z každej farby.</p>
 <?php

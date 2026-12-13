@@ -29,7 +29,13 @@ Confirm accounting documents, VAT breakdown and numbering, payment QR integratio
 
 ## Storefront content
 
-In the existing config.php fill seller with public legal details (line breaks supported), contact_email and contact_phone with the seller's public contact details. If contact_email is missing the shop uses from. The phone number belongs to the seller. Customer phone numbers are not collected. The seller field also appears in the draft PDF. No database changes are needed.
+For an existing shop back up the database, import `upgrade-legal.sql` once in phpMyAdmin before switching PHP files, and keep the existing config.php. Never rerun schema.sql on a populated shop. Upload admin.php, core.php, index.php, init.php, lang.php, mail.php, policies.php, legal.php, withdraw.php, shop.css and shop.js. Do not upload the SQL files to the web root.
+
+Copy the new public settings from config.example.php into your local config.php. The seller field supports line breaks and also appears on the draft PDF. Use contact_email for a public inbox, returns for a physical return address, pickup for the exact collection point and hours, shop_url for the public storefront URL, supervisor for the competent authority and address, and retention for the confirmed privacy details. Only email is shown as a contact channel. Resolve the phone requirement before public sales.
+
+For each product add a description under sk and, optionally, en, cs, de, pl and hu. Include materials, contents, identifiers, shirt fibre composition and safety information where relevant. Set manufacturer to the public contact and responsible operator details. Review all visible placeholders and legal drafts before taking orders.
+
+The order email attaches the Slovak terms, returns and complaint text captured at checkout. Older orders have no historical snapshot. Withdrawal notices remain available when open is false. Matching order email addresses receive an automatic acknowledgement when SMTP works. Other addresses and failed deliveries need immediate staff follow-up in admin.php. Verify the request before sending a receipt or changing an order. Marking a notice handled does not cancel an order, change stock or execute a refund.
 
 For gallery photos upload numbered files like photos/copper/01.webp and photos/copper/02.jpg. Folder names are copper, silver, pair, swg and shirt. Lowercase jpg, jpeg, webp and png are supported. The first file in natural name order is the thumbnail. Use only public product photos. Empty folders use placeholders.
 
