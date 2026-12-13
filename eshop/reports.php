@@ -77,10 +77,15 @@ function salesRow($name,$values){
     echo '</tr>';
 }
 
-function exportRows($includeCancelled){
+function exportRows($includeCancelled,$collection=false){
+    $filter=$includeCancelled?'':'WHERE o.cancelled IS NULL';
+    $sort='o.id,i.sku,i.variant';
+    if($collection){
+        $filter='WHERE o.cancelled IS NULL AND o.paid IS NOT NULL AND o.collected IS NULL';
+        $sort="COALESCE(NULLIF(JSON_VALUE(o.customer,'$.nick'),''),JSON_VALUE(o.customer,'$.name')), ".$sort;
+    }
     $sql='SELECT o.id,o.created,o.customer,o.email,o.total,o.due,o.paid,o.collected,o.cancelled,i.sku,i.variant,i.qty
-        FROM orders o LEFT JOIN items i ON i.order_id=o.id '.
-        ($includeCancelled?'':'WHERE o.cancelled IS NULL ').'ORDER BY o.id,i.sku,i.variant';
+        FROM orders o LEFT JOIN items i ON i.order_id=o.id '.$filter.' ORDER BY '.$sort;
     $current=null;
     foreach(query($sql) as $line){
         if($current===null||$line['id']!==$current['id']){
@@ -160,5 +165,52 @@ function exportOrders($format,$includeCancelled){
     $pdf->loadHtml($html,'UTF-8');
     $pdf->render();
     $pdf->stream($base.'.pdf');
+    exit;
+}
+
+function printCollectionList(){
+    $orders=iterator_to_array(exportRows(false,true));
+    ?>
+    <!doctype html><html lang="sk"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GeoVíkend 2027 · Výdajný zoznam · <?=date('Y-m-d-His')?></title>
+    <style>
+    @page{size:A4 portrait;margin:12mm}
+    body{font:10pt/1.35 Arial,sans-serif;color:#111;max-width:190mm;margin:0 auto}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:16px;background:#f6edd7}
+    button{background:#133d2e;color:white;font:inherit;border:0;border-radius:8px;padding:12px;cursor:pointer}
+    a{color:#133d2e}
+    h1{font-size:16pt;margin:0 0 2mm}
+    table{width:100%;border-collapse:collapse;table-layout:fixed}
+    thead{display:table-header-group}
+    th,td{border:1px solid #999;padding:2mm;text-align:left;overflow-wrap:anywhere}
+    th{background:#eee}
+    .heading{background:white;border:0;padding:5mm 0 3mm;font-weight:normal}
+    tbody tr{break-inside:avoid;page-break-inside:avoid;height:13mm}
+    .check{display:inline-block;width:5mm;height:5mm;border:1.5px solid;vertical-align:middle}
+    @media print{nav{display:none}}
+    </style></head><body>
+    <nav><a href="admin.php?page=orders">← Objednávky</a>
+    <?php if($orders):?><button onclick="window.print()">Tlačiť / uložiť PDF</button><?php endif?></nav>
+    <table>
+    <colgroup><col style="width:12%"><col style="width:26%"><col style="width:41%"><col style="width:21%"></colgroup>
+    <thead><tr><th colspan=4 class=heading>
+    <h1>GeoVíkend 2027 · Výdajný zoznam</h1>
+    <?=date('d.m.Y H:i')?> · Zaplatené a nevydané objednávky (<?=count($orders)?>) · Zoradené podľa GC nicku alebo mena
+    </th></tr>
+    <tr><th>Číslo</th><th>GC nick / meno</th><th>Položky</th><th>Vydané / čas</th></tr></thead>
+    <tbody>
+    <?php if(!$orders):?><tr><td colspan=4>Žiadne objednávky na vydanie.</td></tr><?php endif?>
+    <?php foreach($orders as $o):
+        $customer=$o['customer'];?>
+    <tr><td><b>#<?=$o['id']?></b></td>
+    <td><?php if($customer['nick']!==''):?><b><?=h($customer['nick'])?></b><br><?php endif?><?=h($customer['name'])?></td>
+    <td><?php foreach($o['items'] as $code=>$qty):?>
+    <div><b><?=$qty?> ×</b> <?=h(reportItem(...explode('-',$code,2)))?></div>
+    <?php endforeach?></td>
+    <td><span class=check></span></td></tr>
+    <?php endforeach?>
+    </tbody></table></body></html>
+    <?php
     exit;
 }

@@ -60,6 +60,9 @@ if($post){
             sendTestMail();
             logActivity('test_mail',null,'Odoslaný');
             $msg='SMTP server prijal testovaciu správu. Skontrolujte poštu na adrese '.$config['from'].'.';
+        }elseif($action==='collection_list'){
+            logActivity('export',null,'Výdajný zoznam');
+            printCollectionList();
         }elseif($action==='export'){
             $format=$_POST['format']??'';
             if(!in_array($format,['csv','pdf'],true))throw new DomainException('Neplatný formát.');
@@ -337,6 +340,9 @@ $today=date('Y-m-d');?>
 <div class=row>
 <h2><?=$cancelled?'Zrušené objednávky':'Objednávky'?></h2>
 <?php if(!$cancelled):?>
+<form method=post><?php field()?>
+<button name=action value=collection_list>Výdajný zoznam na tlač</button>
+</form>
 <button type=button onclick="document.querySelector('#export').showModal()">Exportovať</button>
 <?php
 $targets=query('SELECT id,email,due,total FROM orders WHERE paid IS NULL AND cancelled IS NULL
@@ -399,7 +405,7 @@ if($overdue)$states[]='overdue';
 ?>
 <article data-states="<?=implode(' ',$states)?>"><section><div class=order-info>
 <h2>#<?=$o['id']?> · <?=h($c['nick']?:$c['name'])?> · <?=money($o['total'])?></h2>
-<?=h($o['created'])?> · <?=h($o['email'])?>
+<?=h($o['created'])?> · <?=h($o['email'])?> · <a href="<?=h(statusPath($o,$o['lang']))?>">Stav objednávky</a>
 <p><b><?=$o['paid']?'Zaplatené '.$o['paid']:($overdue?'Po splatnosti':'Nezaplatené')?> · <?=$o['cancelled']?'Zrušené '.($o['paid']?'— preveriť vrátenie platby':''):($o['collected']?'Vydané '.$o['collected']:'Nevydané')?></b> · Splatnosť <?=$o['due']?> · <?=$o['mail_sent']?'E-mail odoslaný':'E-mail neodoslaný'?></p>
 <?php if($o['reminder_sent']):?><p>Posledná pripomienka · <?=h($o['reminder_sent'])?> · Celkom odoslaných: <?=$o['reminder_count']?></p><?php endif?>
 <details><summary>Podrobnosti</summary><?=h(implode(' · ',$c))?><?php itemsHtml($o['id']);?></details></div>
