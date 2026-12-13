@@ -28,6 +28,18 @@ function query($sql,$args=[]){
 function catalog($lock=false){
     return query('SELECT * FROM products ORDER BY sku'.($lock?' FOR UPDATE':''))->fetchAll(PDO::FETCH_UNIQUE|PDO::FETCH_ASSOC);
 }
+function inventory($products){
+    $ordered=query('SELECT sku, SUM(qty) AS qty FROM items JOIN orders ON orders.id=items.order_id WHERE cancelled IS NULL GROUP BY sku')->fetchAll();
+    $counts=demand($ordered);
+    $counts['pair']=array_column($ordered,'qty','sku')['pair']??0;
+    foreach($products as $sku=>$row){
+        $products[$sku]['ordered']=$counts[$sku]??0;
+        $products[$sku]['available']=isset($row['capacity'])
+            ?max(0,$row['capacity']-$products[$sku]['ordered']):null;
+    }
+    $products['pair']['available']=min($products['silver']['available'],$products['copper']['available']);
+    return $products;
+}
 function lines($id){return query('SELECT * FROM items WHERE order_id=?',[$id])->fetchAll();}
 function order($id,$lock=false){
     return query('SELECT * FROM orders WHERE id=?'.($lock?' FOR UPDATE':''),[$id])->fetch();
@@ -35,7 +47,8 @@ function order($id,$lock=false){
 function reserve($cart,$customer,$key,$prices){
     global $db,$lang,$config;
     $db->beginTransaction();
-    $p=catalog(true);
+    // Lock capacities first so concurrent orders see the preceding reservation.
+    $p=inventory(catalog(true));
     $old=query('SELECT id FROM orders WHERE request_key=?',[$key])->fetchColumn();
     if($old){$db->commit();return $old;}
     $today=new DateTimeImmutable();
@@ -57,8 +70,7 @@ function reserve($cart,$customer,$key,$prices){
     if(!$items||$total>4294967295) throw new DomainException('invalid');
     foreach(demand($items) as $sku=>$qty){
         if($sku==='shirt')continue;
-        if($p[$sku]['stock']<$qty) throw new DomainException('changed');
-        query('UPDATE products SET stock=stock-? WHERE sku=?',[$qty,$sku]);
+        if($p[$sku]['available']<$qty) throw new DomainException('changed');
     }
     query('INSERT INTO orders(request_key,email,customer,lang,total,created,due,terms_snapshot) VALUES(?,?,?,?,?,?,?,?)',
         [$key,$customer['email'],json_encode($customer,JSON_THROW_ON_ERROR),$lang,$total,$today->format('Y-m-d H:i:s'),$due,termsSnapshot()]);

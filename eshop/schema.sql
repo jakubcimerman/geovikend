@@ -1,10 +1,10 @@
 CREATE TABLE products (
  sku VARCHAR(16) PRIMARY KEY,
  cents INT UNSIGNED NOT NULL,
- stock INT UNSIGNED NULL,
+ capacity INT UNSIGNED NULL,
  active BOOLEAN NOT NULL DEFAULT TRUE
 ) ENGINE=InnoDB;
-INSERT INTO products(sku,cents,stock) VALUES
+INSERT INTO products(sku,cents,capacity) VALUES
  ('silver',2000,85),('copper',2000,85),('pair',3600,NULL),('swg',400,300),('shirt',1500,NULL);
 
 CREATE TABLE orders (
@@ -29,7 +29,7 @@ CREATE TABLE items (
  qty INT UNSIGNED NOT NULL,
  cents INT UNSIGNED NOT NULL,
  PRIMARY KEY(order_id,sku,variant),
- FOREIGN KEY(order_id) REFERENCES orders(id),
+ FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE,
  FOREIGN KEY(sku) REFERENCES products(sku)
 ) ENGINE=InnoDB;
 ALTER TABLE orders ADD mail_sent BOOLEAN NOT NULL DEFAULT FALSE;

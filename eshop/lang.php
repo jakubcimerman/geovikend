@@ -57,3 +57,4 @@ $words+=[
 ];
 $words['cut']='Strih|Cut|Střih|Schnitt|Krój|Szabás';
 $words['size']='Veľkosť|Size|Velikost|Größe|Rozmiar|Méret';
+$words['print']='Vytlačiť / uložiť PDF|Print / save PDF|Vytisknout / uložit PDF|Drucken / PDF speichern|Drukuj / zapisz PDF|Nyomtatás / PDF mentése';

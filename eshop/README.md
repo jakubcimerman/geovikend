@@ -2,7 +2,7 @@
 
 Use a private test deployment with fictitious customer data. An unlisted path is still reachable. There is no mail sandbox. With SMTP configured, real messages are sent.
 
-1. Create a fresh MariaDB database and import schema.sql once. Give the app account SELECT, INSERT and UPDATE access. Prices are stored as integer cents. The stock column holds remaining units.
+1. Create a fresh MariaDB database and import schema.sql once. Give the app account SELECT, INSERT and UPDATE access. Prices are stored as integer cents. The capacity column holds total units including those already allocated.
 2. Copy config.example.php to config.php and set the database DSN and credentials. This local file is ignored by Git. Serve PHP through HTTPS. Block HTTP access to config files, SQL, vendor and Composer files.
 3. Generate separate admin and volunteer hashes locally with PHP, for example by running the following Bash commands for each role.
 
@@ -29,13 +29,22 @@ Confirm accounting documents, VAT breakdown and numbering, payment QR integratio
 
 ## Storefront content
 
-For an existing shop back up the database, import `upgrade-legal.sql` once in phpMyAdmin before switching PHP files, and keep the existing config.php. Never rerun schema.sql on a populated shop. Upload admin.php, core.php, index.php, init.php, lang.php, mail.php, policies.php, legal.php, withdraw.php, shop.css and shop.js. Do not upload the SQL files to the web root.
+### Upgrading an existing shop
+
+1. Back up the database, pause checkout and staff edits, and keep the existing config.php. If the previous legal upgrade is missing, import upgrade-legal.sql first.
+2. If products still has the stock column, import upgrade-capacity.sql once from phpMyAdmin in the selected database. This requires ALTER permissions. Never reimport schema.sql on a populated shop.
+3. Deploy the PHP files including layout.php and all policies-*.php translations, shop.css and shop.js. Keep SQL files out of the web root.
+4. Check capacities in Ceny a dostupnosť before reopening. The upgrade adds outstanding allocations back to the old remaining amounts, including collected orders and both halves of a pair. It cannot infer units lost to previous manual deletions. If the original production totals still apply, set silver and copper to 85 each and SWG to 300. Use Uložiť zmeny once.
+
+A cancellation releases units through the availability calculation. In a test database, deleting an order with foreign key checks enabled also deletes its item rows. Withdrawal notices remain independent records. Use cancellation for real orders to preserve history.
+
+Legal text is available in all six languages. The pickup, supervisor and retention settings accept a shared string or an array keyed by language code with sk as fallback. Review each translation and complete the remaining fields before launch.
 
 Copy the new public settings from config.example.php into your local config.php. The seller field supports line breaks and also appears on the draft PDF. Use contact_email for a public inbox, returns for a physical return address, pickup for the exact collection point and hours, shop_url for the public storefront URL, supervisor for the competent authority and address, and retention for the confirmed privacy details. Only email is shown as a contact channel. Resolve the phone requirement before public sales.
 
 For each product add a description under sk and, optionally, en, cs, de, pl and hu. Include materials, contents, identifiers, shirt fibre composition and safety information where relevant. Set manufacturer to the public contact and responsible operator details. Review all visible placeholders and legal drafts before taking orders.
 
-The order email attaches the Slovak terms, returns and complaint text captured at checkout. Older orders have no historical snapshot. Withdrawal notices remain available when open is false. Matching order email addresses receive an automatic acknowledgement when SMTP works. Other addresses and failed deliveries need immediate staff follow-up in admin.php. Verify the request before sending a receipt or changing an order. Marking a notice handled does not cancel an order, change stock or execute a refund.
+The order email attaches the checkout language version of the terms, returns and complaint text captured at checkout. Older orders have no historical snapshot. Withdrawal notices remain available when open is false. Matching order email addresses receive an automatic acknowledgement when SMTP works. Other addresses and failed deliveries need immediate staff follow-up in admin.php. Verify the request before sending a receipt or changing an order. Marking a notice handled does not cancel an order, change stock or execute a refund.
 
 For gallery photos upload numbered files like photos/copper/01.webp and photos/copper/02.jpg. Folder names are copper, silver, pair, swg and shirt. Lowercase jpg, jpeg, webp and png are supported. The first file in natural name order is the thumbnail. Use only public product photos. Empty folders use placeholders.
 

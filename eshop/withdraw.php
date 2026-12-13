@@ -28,7 +28,8 @@ if($post){
 ?>
 <!doctype html><html lang="<?=$lang?>"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
 <title><?=t('start')?></title><link rel=stylesheet href=shop.css>
-<main><a href="./?lang=<?=$lang?>">← <?=t('shop')?></a>
+<?php shopHeader(isset($_GET['done'])?['done'=>1]:[])?>
+<main>
 <section>
 <?php if(isset($_GET['done'],$_SESSION['withdraw_receipt'])):
 $w=query('SELECT * FROM withdrawals WHERE submission=?',[$_SESSION['withdraw_receipt']])->fetch();?>
@@ -39,7 +40,7 @@ $w=query('SELECT * FROM withdrawals WHERE submission=?',[$_SESSION['withdraw_rec
 <?php else:?>
 <h2><?=t('start')?></h2>
 <p><?=t('refund')?></p>
-<a href="legal.php?doc=withdrawal&amp;lang=<?=$lang?>"><?=t('withdrawal')?> (SK)</a>
+<a href="legal.php?doc=withdrawal&amp;lang=<?=$lang?>"><?=t('withdrawal')?></a>
 <?php if(isset($error)):?><p role=alert><?=h($error)?></p><?php endif?>
 <form method=post action="?lang=<?=$lang?>"><?php field()?>
 <input type=hidden name=key value="<?=$key?>">
@@ -49,4 +50,4 @@ $w=query('SELECT * FROM withdrawals WHERE submission=?',[$_SESSION['withdraw_rec
 <?php endforeach?>
 </div>
 <button><?=t('confirm')?></button></form>
-<?php endif?></section></main></html>
+<?php endif?></section></main><?php shopFooter()?></html>

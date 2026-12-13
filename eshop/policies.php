@@ -8,15 +8,35 @@ function productInfo($sku){
     $info=$config['products'][$sku]??[];
     return ($info[$lang]??$info['sk']??'').' '.($info['manufacturer']??'');
 }
+function policySetting($key,$fallback){
+    global $config,$lang;
+    $value=$config[$key]??'';
+    if(is_array($value))$value=$value[$lang]??$value['sk']??'';
+    return trim($value)?:$fallback;
+}
 function policies(){
-    global $config;
+    global $config,$lang;
+    $missing=[
+        'sk'=>['Miesto a čas výdaja','Lehoty uchovávania a príjemcovia','Orgán dohľadu a sídlo','Adresa e-shopu'],
+        'en'=>['Pickup point and time','Retention periods and recipients','Authority and address','Shop URL'],
+        'cs'=>['Místo a čas výdeje','Doby uchování a příjemci','Dozorový orgán a sídlo','Adresa obchodu'],
+        'de'=>['Abholort und Zeit','Speicherfristen und Empfänger','Behörde und Anschrift','Shop-Adresse'],
+        'pl'=>['Miejsce i godzina odbioru','Okresy przechowywania i odbiorcy','Organ i adres','Adres sklepu'],
+        'hu'=>['Átvétel helye és ideje','Megőrzési idők és címzettek','Hatóság és cím','Webáruház címe'],
+    ][$lang];
     $seller=trim($config['seller'])?:'[Doplniť obchodné meno, sídlo, IČO, IČ DPH a zápis v registri]';
     $email=publicEmail()?:'[Doplniť kontaktný e-mail]';
     $returns=($config['returns']??'')?:'[Doplniť adresu pre vrátenie tovaru a reklamácie]';
-    $pickup=($config['pickup']??'')?:'[Doplniť miesto a čas výdaja]';
-    $retention=($config['retention']??'')?:'[Doplniť konkrétne lehoty uchovávania a príjemcov údajov]';
-    $supervisor=($config['supervisor']??'')?:'[Doplniť príslušný orgán dohľadu a jeho sídlo]';
-    $url=($config['shop_url']??'')?:'[Doplniť adresu e-shopu]';
+    $pickup=policySetting('pickup',"[{$missing[0]}]");
+    $retention=policySetting('retention',"[{$missing[1]}]");
+    $supervisor=policySetting('supervisor',"[{$missing[2]}]");
+    $url=($config['shop_url']??'')?:"[{$missing[3]}]";
+    if($lang!=='sk'&&in_array($lang,LANGS,true)){
+        $start=t('start');
+        $soi='https://www.soi.sk/alternativne-riesenie-spotrebitelskych-sporov';
+        $docs=require __DIR__."/policies-$lang.php";
+        return array_combine(['terms','withdrawal','complaints','privacy'],$docs);
+    }
     return [
     'terms'=>"Obchodné podmienky · GeoVíkend 2027
 
@@ -26,7 +46,7 @@ E-mail: $email
 Orgán dohľadu: $supervisor
 
 Objednávka
-Predávame spotrebiteľom na súkromné účely. Vyberte počet kusov, pri tričku aj strih a veľkosť. Pred odoslaním si v súhrne skontrolujte výber, cenu a svoje údaje. Zmeny urobíte priamo vo formulári. Objednávku s povinnosťou platby odošlete tlačidlom pod súhrnom. Zmluva vzniká prijatím potvrdenia objednávky e-mailom. Objednávku evidujeme elektronicky. Kópiu si môžete vyžiadať e-mailom. Podmienky sú v slovenčine.
+Predávame spotrebiteľom na súkromné účely. Vyberte počet kusov, pri tričku aj strih a veľkosť. Pred odoslaním si v súhrne skontrolujte výber, cenu a svoje údaje. Zmeny urobíte priamo vo formulári. Objednávku s povinnosťou platby odošlete tlačidlom pod súhrnom. Zmluva vzniká prijatím potvrdenia objednávky e-mailom. Objednávku evidujeme elektronicky. Kópiu si môžete vyžiadať e-mailom.
 
 Platba
 Ceny sú v eurách vrátane DPH. Osobný odber je bez poplatku. Zaplaťte len bankovým prevodom podľa pokynov v potvrdení. Splatnosť je 14 dní od objednania, najneskôr 28. mája 2027. Pri objednaní v tento deň zaplaťte ešte v ten deň. Po splatnosti môžeme nezaplatenú objednávku po kontrole zrušiť. Ak ste zaplatili oneskorene, napíšte nám.
@@ -67,7 +87,7 @@ Meno, adresu, e-mail, výber tovaru, platbu a údaje o prevzatí spracúvame na 
 
 Údaje používajú poverené osoby, poskytovatelia hostingu a e-mailu a podľa potreby účtovníctvo a banka. $retention
 
-Používame relačný súbor cookie na zabezpečenie formulárov. Jazyk sa ukladá v prehliadači. Práva na prístup, opravu, vymazanie, obmedzenie spracúvania a prenosnosť si môžete v zákonnom rozsahu uplatniť e-mailom. Máte právo podať sťažnosť Úradu na ochranu osobných údajov SR."
+Používame relačný súbor cookie na zabezpečenie formulárov. V prehliadači sa ukladá jazyk a vybrané množstvá. Práva na prístup, opravu, vymazanie, obmedzenie spracúvania a prenosnosť si môžete v zákonnom rozsahu uplatniť e-mailom. Máte právo podať sťažnosť Úradu na ochranu osobných údajov SR."
     ];
 }
 function termsSnapshot(){

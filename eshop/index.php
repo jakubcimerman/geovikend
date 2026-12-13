@@ -23,8 +23,7 @@ if($post){
         $error=t($e->getMessage());
     }
 }
-$p=catalog();
-$p['pair']['stock']=min($p['silver']['stock'],$p['copper']['stock']);
+$p=inventory(catalog());
 $today=new DateTimeImmutable();
 $due=deadline($today);
 function counter($code,$price,$label){
@@ -34,9 +33,9 @@ function counter($code,$price,$label){
 ?>
 <!doctype html><html lang="<?=$lang?>"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
 <title>GeoVíkend • <?=t('shop')?></title><link rel=stylesheet href="shop.css">
-<header><strong>GeoVíkend 2027</strong><nav><?php foreach(LANGS as $l):?><a href="?lang=<?=$l?>" class="<?=$lang===$l?'on':''?>"><?=strtoupper($l)?></a><?php endforeach?></nav></header>
+<?php shopHeader()?>
 <main><h1><?=t('shop')?></h1><p><?=t('pickup')?> · Banská Bystrica · 29. 5. 2027</p>
-<?php if(isset($_GET['done'],$_SESSION['last'])): $o=order($_SESSION['last']);?>
+<?php if(isset($_GET['done'],$_SESSION['last'])&&($o=order($_SESSION['last']))):?>
 <section><?=receipt($o)?>
 <?php if(!$_SESSION['sent']):?><p role=alert>⚠ E-mail ✗ · <?=t('done')?> #<?=$o['id']?> ✓</p><?php endif?>
 <a href="?lang=<?=$lang?>"><?=t('shop')?></a></section>
@@ -76,30 +75,19 @@ $urls=array_values(array_map(fn($path)=>"photos/$s/".rawurlencode(basename($path
 <?php endforeach;endforeach?>
 <div id=chosen></div>
 <?php else:?>
-<?php if(!$r['stock']):?><p class=sold><?=t('sold')?></p><?php endif?>
-<?php if($r['stock'])counter($s,$r['cents'],t($s));endif?>
+<?php if(!$r['available']):?><p class=sold><?=t('sold')?></p><?php endif?>
+<?php if($r['available'])counter($s,$r['cents'],t($s));endif?>
 </section><?php endforeach?></div>
 <section><h2><?=t('billing')?></h2><div class=fields>
 <?php foreach($fields as $f):?><label><?=t($f)?><?=$f==='nick'?' ('.t('optional').')':''?><input name="<?=$f?>" type="<?=$f==='email'?'email':'text'?>" value="<?=h($_POST[$f]??'')?>" <?=in_array($f,['note','nick'],true)?'':'required'?>></label><?php endforeach?>
 </div><p><?=t('private')?></p>
 <h2><?=t('review')?></h2><div id="summary" aria-live="polite"></div>
-<p><?=t('methods')?> · 29. 5. 2027 · Banská Bystrica <?=h($config['pickup']??'')?></p>
+<p><?=t('methods')?> · 29. 5. 2027 · Banská Bystrica <?=h(policySetting('pickup',''))?></p>
 <p><?=t('how')?></p>
 <p><?=t('pay')?> <b><?=date('d.m.Y',strtotime($due))?></b></p>
 <div class=row><strong><?=t('total')?> · <output></output></strong><button><?=t('buy')?></button></div></section></form>
 <?php endif?></main>
-<footer>
-<div><b><?=t('seller')?></b>
-<p><?=nl2br(h($config['seller']))?></p>
-<?php if(filter_var(publicEmail(),FILTER_VALIDATE_EMAIL)):?><a href="mailto:<?=h(publicEmail())?>"><?=h(publicEmail())?></a><?php endif?>
-</div>
-<nav class=policies>
-<?php foreach(['terms','privacy','complaints','withdrawal'] as $doc):?>
-<a href="legal.php?doc=<?=$doc?>&amp;lang=<?=$lang?>"><?=t($doc)?> (SK)</a>
-<?php endforeach?>
-<a class=withdraw href="withdraw.php?lang=<?=$lang?>"><?=t('start')?></a>
-</nav>
-</footer>
+<?php shopFooter()?>
 <dialog aria-labelledby="galleryTitle">
 <h2 id="galleryTitle"></h2><div id="pictures"></div>
 <form method=dialog><button><?=t('close')?></button></form></dialog>

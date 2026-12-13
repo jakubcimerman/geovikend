@@ -42,24 +42,27 @@ if($post){
                 $msg='Oznámenie vybavené. Objednávka ani platba sa nezmenili.';
             }
         }elseif($action==='product'){
-            $price=str_replace(',','.',$_POST['price']);
-            if(!preg_match('/^[0-9]{1,5}(\.\d{1,2})?$/D',$price)||$price<=0)throw new DomainException('Neplatná cena.');
-            $sku=$_POST['sku'];
+            $_SESSION['inventory_open']=true;
             $db->beginTransaction();
-            $product=catalog(true)[$sku]??null;
-            $allocated=allocatedStock()[$sku]??0;
-            if(!$product || snapshot($product,$allocated)!==($_POST['snapshot']??'')){
-                throw new DomainException('Medzitým sa zmenila cena alebo sklad. Skontrolujte nové hodnoty a skúste znova.');
+            $products=catalog(true);
+            if(snapshot($products)!==($_POST['snapshot']??'')){
+                throw new DomainException('Medzitým sa zmenili údaje produktov. Skontrolujte nové hodnoty a skúste znova.');
             }
-            $remaining=null;
-            if(isset($product['stock'])){
-                $total=filter_var($_POST['total']??null,FILTER_VALIDATE_INT);
-                if($total===false||$total<$allocated||$total>4294967295)
-                    throw new DomainException("Celkový počet musí pokryť aspoň $allocated objednaných kusov.");
-                $remaining=$total-$allocated;
+            foreach(inventory($products) as $sku=>$product){
+                $row=$_POST['products'][$sku]??[];
+                $price=str_replace(',','.',$row['price']??'');
+                if(!preg_match('/^[0-9]{1,5}(\.\d{1,2})?$/D',$price)||$price<=0)
+                    throw new DomainException(t($sku).' – neplatná cena.');
+                $capacity=null;
+                if(isset($product['capacity'])){
+                    $capacity=filter_var($row['capacity']??null,FILTER_VALIDATE_INT);
+                    $min=$product['ordered'];
+                    if($capacity===false||$capacity<$min||$capacity>4294967295)
+                        throw new DomainException(t($sku)." – kapacita musí pokryť aspoň $min objednaných kusov.");
+                }
+                query('UPDATE products SET cents=?,active=?,capacity=? WHERE sku=?',
+                    [(int)round($price*100),(int)isset($row['active']),$capacity,$sku]);
             }
-            query('UPDATE products SET cents=?,active=?,stock=? WHERE sku=?',
-                [(int)round($price*100),(int)isset($_POST['active']),$remaining,$sku]);
             $db->commit();
             $msg='Zmeny boli uložené.';
         }else{
@@ -69,7 +72,6 @@ if($post){
             if(!$o||$o['cancelled']||$o['collected'])throw new DomainException('Neaktívna objednávka.');
             if($action==='cancel'){
                 query('UPDATE orders SET cancelled=NOW() WHERE id=?',[$id]);
-                foreach(demand(lines($id)) as $sku=>$qty)query('UPDATE products SET stock=stock+? WHERE sku=?',[$qty,$sku]);
                 $msg='Zrušené.';
             }elseif($action==='paid'||$action==='resend'){
                 if($action==='paid'&&$o['paid'])throw new DomainException('Už zaplatené.');
@@ -95,11 +97,8 @@ if($post){
         header('Location: admin.php',true,303);exit;
     }
 }
-function allocatedStock(){
-    return demand(query('SELECT sku, SUM(qty) AS qty FROM items JOIN orders ON orders.id=items.order_id WHERE cancelled IS NULL GROUP BY sku')->fetchAll());
-}
-function snapshot($product,$allocated){
-    return hash('sha256',json_encode([$product,$allocated]));
+function snapshot($products){
+    return hash('sha256',json_encode($products));
 }
 function itemsHtml($id){
     foreach(lines($id) as $l)echo '<p>'.$l['qty'].' × '.t($l['sku']).' '.h($l['variant']).' · '.money($l['cents']*$l['qty']).'</p>';
@@ -131,21 +130,32 @@ function itemsHtml($id){
 <?php if(!$w['handled']):?><button name=action value=resolve>Označiť ako vybavené</button><?php endif?>
 </form></details>
 <?php endforeach?></section>
-<section><details id="inventory"><summary>Ceny a dostupnosť</summary>
-<p>Celkový počet zahŕňa aj objednané a vydané kusy. Pár odpočíta jeden kus z každej farby.</p>
+<section><details id="inventory" <?=!empty($_SESSION['inventory_open'])?'open':''?>>
+<summary>Ceny a dostupnosť</summary>
+<p>Kapacita zahŕňa aj objednané a vydané kusy. Pár odpočíta jeden kus z každej farby.</p>
 <?php
+unset($_SESSION['inventory_open']);
 $db->beginTransaction();
 $products=catalog();
-$counts=allocatedStock();
+$rows=inventory($products);
 $db->commit();
-foreach($products as $sku=>$r): $allocated=$counts[$sku]??0;?>
-<form method=post class=row><?php field();?><input type=hidden name=sku value="<?=$sku?>">
-<input type=hidden name=snapshot value="<?=snapshot($r,$allocated)?>">
-<b><?=t($sku)?></b><label>€ <input type=number min=.01 step=.01 name=price required value="<?=$r['cents']/100?>"></label>
-<?php if(isset($r['stock'])):?><label>Celkový počet <input type=number name=total min="<?=$allocated?>" max=4294967295 value="<?=$r['stock']+$allocated?>" required></label>
-<span>Objednané <?=$allocated?> · Sklad <?=$r['stock']?></span><?php endif?>
-<label><input type=checkbox name=active <?=$r['active']?'checked':''?>> V predaji</label>
-<small hidden>Neuložené zmeny</small><button name=action value=product>Uložiť</button></form><?php endforeach?></details></section>
+?>
+<form method=post><?php field()?>
+<input type=hidden name=snapshot value="<?=snapshot($products)?>">
+<input type=hidden name=action value=product>
+<div class=tablewrap><table>
+<thead><tr><th>Produkt</th><th>Cena (€)</th><th>Kapacita</th><th>Objednané</th><th>Voľné</th><th>V predaji</th></tr></thead>
+<tbody>
+<?php foreach(['silver','copper','pair','swg','shirt'] as $sku):$r=$rows[$sku];?>
+<tr><th scope=row><?=t($sku)?></th>
+<td><label><input aria-label="<?=t($sku)?> – cena" type=number min=.01 max=99999.99 step=.01 name="products[<?=$sku?>][price]" required value="<?=number_format($r['cents']/100,2,'.','')?>"></label></td>
+<td><?php if(isset($r['capacity'])):?><label><input aria-label="<?=t($sku)?> – kapacita" type=number name="products[<?=$sku?>][capacity]" min="<?=$r['ordered']?>" max=4294967295 value="<?=$r['capacity']?>" required></label><?php else:?><?=$sku==='pair'?'Zdieľaná':'∞'?><?php endif?></td>
+<td><?=$r['ordered']?></td><td><?=$r['available']??'∞'?></td>
+<td><label><input aria-label="<?=t($sku)?> – v predaji" type=checkbox name="products[<?=$sku?>][active]" <?=$r['active']?'checked':''?>></label></td>
+</tr><?php endforeach?>
+</tbody></table></div>
+<div class=row><small hidden>Neuložené zmeny</small><button>Uložiť zmeny</button></div>
+</form></details></section>
 <script>
 const inventory=document.querySelector('#inventory');
 for(const form of inventory.querySelectorAll('form')){
