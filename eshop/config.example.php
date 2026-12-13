@@ -4,12 +4,8 @@ return [
  'user'=>'', 'password'=>'',
  'admin_hash'=>'', 'volunteer_hash'=>'',
  'open'=>true,
- 'contact_email'=>'gc.stredoslovaci@gmail.com', 'returns'=>'AURA s.r.o., Partizánska cesta 78, 974 01 Banská Bystrica, Slovensko', 'pickup'=>'',
- 'shop_url'=>'', 'supervisor'=>'', 'retention'=>'',
- 'products'=>[
-     'silver'=>['sk'=>'','en'=>'','manufacturer'=>''],
-     'copper'=>[], 'pair'=>[], 'swg'=>[], 'shirt'=>[],
- ],
+ 'contact_email'=>'gc.stredoslovaci@gmail.com', 'returns'=>'AURA s.r.o., Partizánska cesta 78, 974 01 Banská Bystrica, Slovensko',
+ 'shop_url'=>'',
  'seller'=>'AURA s.r.o.
 Partizánska cesta 78
 974 01 Banská Bystrica, Slovensko

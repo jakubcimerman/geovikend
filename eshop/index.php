@@ -102,7 +102,7 @@ $urls=array_values(array_map(fn($path)=>"photos/$s/".rawurlencode(basename($path
 <?php foreach($fields as $f):?><label><?=t($f)?><?=$f==='nick'?' ('.t('optional').')':''?><input name="<?=$f?>" type="<?=$f==='email'?'email':'text'?>" value="<?=h($_POST[$f]??'')?>" <?=in_array($f,['note','nick'],true)?'':'required'?>></label><?php endforeach?>
 </div><p><?=t('private')?></p>
 <h2><?=t('review')?></h2><div id="summary" aria-live="polite"></div>
-<p><?=t('methods')?> · 29. 5. 2027 · Banská Bystrica <?=h(policySetting('pickup',''))?></p>
+<p><?=t('methods')?> · 29. 5. 2027 · Banská Bystrica</p>
 <p><?=t('how')?></p>
 <p><?=t('pay')?> <b><?=date('d.m.Y',strtotime($due))?></b></p>
 <div class=row><strong><?=t('total')?> · <output></output></strong><button><?=t('buy')?></button></div></section></form>

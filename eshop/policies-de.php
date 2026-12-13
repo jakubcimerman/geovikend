@@ -15,13 +15,13 @@ Zahlung
 Die Preise in Euro enthalten die Mehrwertsteuer. Die Abholung ist kostenlos. Zahlen Sie ausschließlich per Überweisung nach den Angaben in der Bestätigung. Die Zahlung ist innerhalb von 14 Tagen nach Bestellung fällig, spätestens am 28. Mai 2027. Bestellungen an diesem Tag sind noch am selben Tag zu bezahlen. Nach Prüfung können wir überfällige unbezahlte Bestellungen stornieren. Bitte melden Sie verspätete Zahlungen.
 
 Abholung
-Vereinbarter Liefertermin ist der 29. Mai 2027 beim MEGA in Banská Bystrica. $pickup
+Vereinbarter Liefertermin ist der 29. Mai 2027 beim MEGA in Banská Bystrica.
 Nach Zahlungsprüfung senden wir einen Code. Die Ware erhält, wer ihn vorlegt. Teilen Sie ihn nur mit einer zur Abholung bevollmächtigten Person. Kein Versand. Falls Sie nicht kommen können, schreiben Sie uns. Nach der Veranstaltung treffen wir eine individuelle Vereinbarung. Die Nichtabholung allein gilt nicht als Widerruf.",
     "Widerrufsrecht
 
 Sie können ohne Angabe von Gründen schon vor Abholung oder binnen 14 Tagen nach Erhalt durch Sie oder einen von Ihnen benannten Dritten außer dem Beförderer widerrufen. Bei getrennter Lieferung einer Bestellung beginnt die Frist mit Erhalt der letzten Ware.
 
-Senden Sie vor Fristablauf eine eindeutige Erklärung an $email oder $returns. Auf $url können Sie „$start“ nutzen. Wir bestätigen die Online-Erklärung unverzüglich per E-Mail mit Inhalt, Datum und Uhrzeit. Das folgende Muster ist freiwillig.
+Senden Sie vor Fristablauf eine eindeutige Erklärung an $email oder $returns. Auf $url können Sie „{$start}“ nutzen. Wir bestätigen die Online-Erklärung unverzüglich per E-Mail mit Inhalt, Datum und Uhrzeit. Das folgende Muster ist freiwillig.
 
 Geben oder senden Sie die Ware binnen 14 Tagen nach Widerruf zurück an $returns. Sie tragen die unmittelbaren Rücksendekosten. Sie haften für Wertverlust nur bei Umgang über das zur Prüfung von Eigenschaften und Funktionsweise erforderliche Maß hinaus.
 
@@ -48,7 +48,13 @@ Kontakt: $email
 
 Wir verarbeiten Namen, Anschrift, E-Mail, Produktauswahl, Zahlungs- und Abholdaten zum Abschluss und zur Durchführung des Vertrags einschließlich der Ausgabe vor Ort. Ohne Pflichtangaben ist keine Bearbeitung möglich. GC-Name und Anmerkung sind freiwillig und erleichtern die Bearbeitung. Buchhaltungsunterlagen, Reklamationen und Widerrufe dokumentieren wir auch zur Erfüllung gesetzlicher Pflichten.
 
-Befugte Personen, Hosting- und E-Mail-Anbieter sowie bei Bedarf Buchhaltung und Bank verwenden die Daten. $retention
+Befugte Personen, Hosting- und E-Mail-Anbieter sowie bei Bedarf Buchhaltung und Bank verwenden die Daten.
+
+Speicherdauer
+
+Wir bewahren Buchungsbelege und Rechnungen für die zehn Jahre nach dem Jahr auf, auf das sie sich beziehen, oder länger, wenn dies gesetzlich vorgeschrieben ist.
+
+Andere Daten wie GC-Name, Anmerkung und Abholcode speichern wir nur so lange, wie wir sie zur Bearbeitung der Bestellung, Übergabe der Ware oder Abwicklung einer Erstattung, eines Widerrufs oder einer Reklamation benötigen. Zur Geltendmachung oder Verteidigung von Rechtsansprüchen speichern wir auf Grundlage unseres berechtigten Interesses nur die erforderlichen Daten bis zum Ablauf der jeweiligen Verjährungsfrist oder bis zum rechtskräftigen Abschluss eines laufenden Rechtsstreits. Sie können dieser Verarbeitung widersprechen.
 
 Ein Sitzungscookie schützt Formulare. Sprache und Stückzahlen werden im Browser gespeichert. Sie können Ihre gesetzlichen Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit per E-Mail geltend machen. Sie können sich bei der Datenschutzbehörde der Slowakischen Republik beschweren.",
 ];

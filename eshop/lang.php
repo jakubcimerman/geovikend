@@ -68,3 +68,19 @@ $words['retry']='Objednávka nebola vytvorená. Skontrolujte aktualizovaný výb
 function remainingLabel($n){
     return $n===1?t('one'):sprintf(t('few'),$n);
 }
+
+$words['shopAddress']='Adresa e-shopu|Shop URL|Adresa obchodu|Shop-Adresse|Adres sklepu|Webáruház címe';
+
+// Product descriptions and manufacturer details, shown directly on the cards.
+const PRODUCT_COPY=[
+    'silver'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
+    'copper'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
+    'pair'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
+    'swg'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
+    'shirt'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
+];
+function productInfo($sku){
+    global $lang;
+    $copy=PRODUCT_COPY[$sku];
+    return trim($copy[$lang])?:$copy['sk'];
+}

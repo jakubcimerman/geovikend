@@ -15,13 +15,13 @@ Płatność
 Ceny w euro zawierają VAT. Odbiór osobisty jest bezpłatny. Zapłać wyłącznie przelewem zgodnie z instrukcją w potwierdzeniu. Termin płatności wynosi 14 dni od zamówienia, najpóźniej 28 maja 2027 r. Zamówienia z tego dnia opłać tego samego dnia. Po sprawdzeniu wpłat możemy anulować nieopłacone zamówienia po terminie. W razie spóźnionej wpłaty napisz do nas.
 
 Odbiór
-Uzgodniony termin dostawy to 29 maja 2027 r. na MEGA w Bańskiej Bystrzycy. $pickup
+Uzgodniony termin dostawy to 29 maja 2027 r. na MEGA w Bańskiej Bystrzycy.
 Po sprawdzeniu płatności prześlemy kod. Towar wydamy osobie, która go przedstawi. Udostępniaj kod wyłącznie osobie upoważnionej do odbioru. Nie wysyłamy towaru. Jeśli nie możesz przyjechać, napisz do nas. Po wydarzeniu ustalimy szczegóły indywidualnie. Sam brak odbioru nie oznacza odstąpienia od umowy.",
     "Odstąpienie od umowy
 
 Możesz odstąpić bez podania przyczyny przed odbiorem lub w ciągu 14 dni od otrzymania towaru przez Ciebie lub wskazaną osobę inną niż przewoźnik. Przy osobnych dostawach w ramach jednego zamówienia termin biegnie od odbioru ostatniego produktu.
 
-Przed upływem terminu wyślij jednoznaczne oświadczenie na $email lub na adres $returns. Na stronie $url możesz skorzystać z funkcji „$start”. Niezwłocznie potwierdzimy zgłoszenie internetowe e-mailem wraz z treścią, datą i godziną. Użycie wzoru poniżej jest dobrowolne.
+Przed upływem terminu wyślij jednoznaczne oświadczenie na $email lub na adres $returns. Na stronie $url możesz skorzystać z funkcji „{$start}”. Niezwłocznie potwierdzimy zgłoszenie internetowe e-mailem wraz z treścią, datą i godziną. Użycie wzoru poniżej jest dobrowolne.
 
 Zwróć lub odeślij towar w ciągu 14 dni od odstąpienia na adres $returns. Ponosisz bezpośrednie koszty zwrotu. Odpowiadasz za zmniejszenie wartości tylko w razie korzystania w zakresie wykraczającym poza sprawdzenie cech i działania towaru.
 
@@ -48,7 +48,13 @@ Kontakt: $email
 
 Imię, nazwisko, adres, e-mail, wybór produktów i dane płatności oraz odbioru przetwarzamy w celu zawarcia i wykonania umowy, w tym wydania towaru podczas wydarzenia. Bez wymaganych danych nie zrealizujemy zamówienia. GC nick i uwagi są dobrowolne i ułatwiają obsługę. Dokumentację księgową, reklamacje i odstąpienia rejestrujemy również w celu realizacji obowiązków prawnych.
 
-Z danych korzystają osoby upoważnione, dostawcy hostingu i poczty oraz w razie potrzeby księgowość i bank. $retention
+Z danych korzystają osoby upoważnione, dostawcy hostingu i poczty oraz w razie potrzeby księgowość i bank.
+
+Okres przechowywania danych
+
+Dokumenty księgowe i faktury przechowujemy przez 10 lat następujących po roku, którego dotyczą, lub dłużej, jeśli wymaga tego prawo.
+
+Pozostałe dane, w tym GC nick, uwagi i kod odbioru, przechowujemy tylko tak długo, jak jest to potrzebne do realizacji zamówienia, wydania towaru lub obsługi zwrotu płatności, odstąpienia od umowy czy reklamacji. W celu dochodzenia roszczeń lub obrony przed nimi na podstawie naszego prawnie uzasadnionego interesu przechowujemy wyłącznie niezbędne dane przez odpowiedni okres przedawnienia lub do prawomocnego zakończenia trwającego sporu. Możesz wnieść sprzeciw wobec takiego przetwarzania.
 
 Sesyjny plik cookie chroni formularze. Przeglądarka przechowuje język i wybrane ilości. Prawa dostępu, sprostowania, usunięcia, ograniczenia przetwarzania i przenoszenia danych możesz wykonywać e-mailem w zakresie przewidzianym prawem. Możesz złożyć skargę do Urzędu Ochrony Danych Osobowych Republiki Słowackiej.",
 ];

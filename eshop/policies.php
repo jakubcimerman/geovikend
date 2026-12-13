@@ -3,34 +3,13 @@ function publicEmail(){
     global $config;
     return trim($config['contact_email']??'');
 }
-function productInfo($sku){
-    global $config,$lang;
-    $info=$config['products'][$sku]??[];
-    return ($info[$lang]??$info['sk']??'').' '.($info['manufacturer']??'');
-}
-function policySetting($key,$fallback){
-    global $config,$lang;
-    $value=$config[$key]??'';
-    if(is_array($value))$value=$value[$lang]??$value['sk']??'';
-    return trim($value)?:$fallback;
-}
 function policies(){
     global $config,$lang;
-    $missing=[
-        'sk'=>['Miesto a čas výdaja','Lehoty uchovávania a príjemcovia','Orgán dohľadu a sídlo','Adresa e-shopu'],
-        'en'=>['Pickup point and time','Retention periods and recipients','Authority and address','Shop URL'],
-        'cs'=>['Místo a čas výdeje','Doby uchování a příjemci','Dozorový orgán a sídlo','Adresa obchodu'],
-        'de'=>['Abholort und Zeit','Speicherfristen und Empfänger','Behörde und Anschrift','Shop-Adresse'],
-        'pl'=>['Miejsce i godzina odbioru','Okresy przechowywania i odbiorcy','Organ i adres','Adres sklepu'],
-        'hu'=>['Átvétel helye és ideje','Megőrzési idők és címzettek','Hatóság és cím','Webáruház címe'],
-    ][$lang];
+    $supervisor='Slovenská obchodná inšpekcia, Inšpektorát SOI pre Banskobystrický kraj, Dolná 46, 974 00 Banská Bystrica 1, Slovensko';
     $seller=trim($config['seller'])?:'[Doplniť obchodné meno, sídlo, IČO, IČ DPH a zápis v registri]';
     $email=publicEmail()?:'[Doplniť kontaktný e-mail]';
     $returns=($config['returns']??'')?:'[Doplniť adresu pre vrátenie tovaru a reklamácie]';
-    $pickup=policySetting('pickup',"[{$missing[0]}]");
-    $retention=policySetting('retention',"[{$missing[1]}]");
-    $supervisor=policySetting('supervisor',"[{$missing[2]}]");
-    $url=($config['shop_url']??'')?:"[{$missing[3]}]";
+    $url=($config['shop_url']??'')?:'['.t('shopAddress').']';
     if($lang!=='sk'&&in_array($lang,LANGS,true)){
         $start=t('start');
         $soi='https://www.soi.sk/alternativne-riesenie-spotrebitelskych-sporov';
@@ -52,7 +31,7 @@ Platba
 Ceny sú v eurách vrátane DPH. Osobný odber je bez poplatku. Zaplaťte len bankovým prevodom podľa pokynov v potvrdení. Splatnosť je 14 dní od objednania, najneskôr 28. mája 2027. Pri objednaní v tento deň zaplaťte ešte v ten deň. Po splatnosti môžeme nezaplatenú objednávku po kontrole zrušiť. Ak ste zaplatili oneskorene, napíšte nám.
 
 Prevzatie
-Dohodnutý termín dodania je 29. mája 2027 na MEGA v Banskej Bystrici. $pickup
+Dohodnutý termín dodania je 29. mája 2027 na MEGA v Banskej Bystrici.
 Po kontrole platby vám pošleme kód. Tovar vydáme osobe, ktorá ho predloží. Kód zdieľajte len s osobou, ktorú poveríte prevzatím. Tovar neposielame. Ak nemôžete prísť, napíšte nám. Po podujatí sa dohodneme individuálne. Samotné neprevzatie nenahrádza odstúpenie od zmluvy.",
     'withdrawal'=>"Odstúpenie od zmluvy
 
@@ -85,7 +64,13 @@ Kontakt: $email
 
 Meno, adresu, e-mail, výber tovaru, platbu a údaje o prevzatí spracúvame na uzavretie a plnenie zmluvy vrátane výdaja na podujatí. Bez povinných údajov objednávku nevieme vybaviť. GC nick a poznámka sú dobrovoľné a pomôžu pri vybavení objednávky. Účtovné záznamy, reklamácie a odstúpenia evidujeme aj na plnenie zákonných povinností.
 
-Údaje používajú poverené osoby, poskytovatelia hostingu a e-mailu a podľa potreby účtovníctvo a banka. $retention
+Údaje používajú poverené osoby, poskytovatelia hostingu a e-mailu a podľa potreby účtovníctvo a banka.
+
+Ako dlho uchovávame údaje
+
+Účtovné doklady a faktúry uchovávame 10 rokov nasledujúcich po roku, ktorého sa týkajú, prípadne dlhšie, ak to vyžaduje zákon.
+
+Ostatné údaje vrátane GC nicku, poznámky a kódu na vyzdvihnutie uchovávame len dovtedy, kým ich potrebujeme na vybavenie objednávky, odovzdanie tovaru alebo vyriešenie vrátenia platby, odstúpenia či reklamácie. Ak údaje potrebujeme na uplatnenie alebo obhajobu právnych nárokov, na základe nášho oprávneného záujmu uchovávame len potrebné údaje počas príslušnej premlčacej doby alebo do právoplatného skončenia prebiehajúceho sporu. Proti takémuto spracúvaniu môžete namietať.
 
 Používame relačný súbor cookie na zabezpečenie formulárov. V prehliadači sa ukladá jazyk a vybrané množstvá. Práva na prístup, opravu, vymazanie, obmedzenie spracúvania a prenosnosť si môžete v zákonnom rozsahu uplatniť e-mailom. Máte právo podať sťažnosť Úradu na ochranu osobných údajov SR."
     ];
