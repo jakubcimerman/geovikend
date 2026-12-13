@@ -26,6 +26,14 @@ Administrators see Prehľad, Objednávky, Storná a odstúpenia and Výdaj. Volu
 
 In Objednávky select Exportovať, choose CSV or PDF and optionally include cancelled orders. Exports cover the complete list regardless of the search box. CSV uses UTF-8, semicolons and a decimal comma with one row per order and quantity columns for all variants. With Dompdf installed through Composer, PDF downloads directly. Otherwise choose Save as PDF in the browser print dialog. Both formats contain personal data. Store them securely.
 
+## Manual database backup
+
+Upload admin.php and backup.php together. In **Prehľad → Záloha databázy**, choose **Stiahnuť zálohu (.sql)**. This admin-only download contains the table definitions and rows for products, orders, items and withdrawals, including cancelled orders and historical terms. Other tables, database users, site files, configuration, email and photos are outside its scope. Keep a separate secure copy of the site and config.php.
+
+The SQL file contains personal information and is not encrypted. Store it in a restricted, encrypted location outside the website. Do not send it by email. The shop uses a temporary stream while preparing the download and keeps no backup archive. Check that the file ends with the backup completion comment. Avoid schema changes while exporting.
+
+To restore, select a new empty MariaDB database in phpMyAdmin and import the SQL file directly. Do not run schema.sql first. Check the row counts against the comments in the file, the newest orders and remaining stock before switching config.php to the restored database. Keep the original database until the restore is verified. For a live recovery, reconcile all orders, payments and collections after the backup time before reopening.
+
 ## Test checklist
 
 - A fresh shop has 85 silver, 85 copper and 300 SWG sets. Order five of each, five pairs and two shirts. Expect €430, 75 silver, 75 copper and 295 sets. Try another pair using the same email. It should be rejected.

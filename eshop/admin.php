@@ -27,7 +27,10 @@ if($post){
         }
         if($action==='logout'){session_destroy();header('Location: admin.php');exit;}
         if(!$role||($role!=='admin'&&!in_array($action,['lookup','collect'],true)))exit;
-        if($action==='test_mail'){
+        if($action==='backup'){
+            require_once __DIR__.'/backup.php';
+            downloadShopBackup($db);
+        }elseif($action==='test_mail'){
             $page='overview';
             sendTestMail();
             $msg='SMTP server prijal testovaciu správu. Skontrolujte poštu na adrese '.$config['from'].'.';
@@ -193,6 +196,14 @@ foreach($requests as $w):?>
 </form></details>
 <?php endforeach?></section>
 <?php elseif($page==='overview'): salesOverview();?>
+<section><details>
+<summary>Záloha databázy</summary>
+<p>Záloha obsahuje produkty, všetky objednávky vrátane zrušených, položky objednávok a odstúpenia od zmluvy. Neobsahuje konfiguráciu ani súbory obchodu.</p>
+<p><strong>Súbor obsahuje osobné údaje.</strong> Uložte ho na bezpečné miesto. Obnovujte iba do prázdnej databázy.</p>
+<form method=post><?php field()?>
+<button name=action value=backup>Stiahnuť zálohu (.sql)</button>
+</form>
+</details></section>
 <section><details>
 <summary>Test odosielania e-mailov</summary>
 <?php if($problem=smtpProblem()):?>
