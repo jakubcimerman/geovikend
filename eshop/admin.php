@@ -205,7 +205,7 @@ foreach($requests as $w):?>
 </form>
 </details></section>
 <section><details>
-<summary>Test odosielania e-mailov</summary>
+<summary>Test odosielania e-mailov a PAY by square</summary>
 <?php if($problem=smtpProblem()):?>
 <p><?=h($problem)?></p>
 <?php else:?>
@@ -214,8 +214,18 @@ foreach($requests as $w):?>
 <button name=action value=test_mail>Odoslať testovací e-mail</button>
 </form>
 <?php endif?>
-<?php if(empty($config['beneficiary'])||empty($config['iban'])):?>
+<?php if(!empty($config['iban'])&&!paymentIban()):?>
+<p role=alert>IBAN v config.php nemá platný formát alebo kontrolný súčet. Platobné pokyny sa neodošlú.</p>
+<?php elseif(empty($config['beneficiary'])||empty($config['iban'])):?>
 <p>Na odosielanie objednávok s platobnými údajmi doplňte v config.php príjemcu platby (beneficiary) a IBAN.</p>
+<?php elseif($sample=paymentQr(['id'=>12345,'total'=>100,'paid'=>null,'cancelled'=>null])):?>
+<details><summary>Test PAY by square</summary>
+<p>Ukážka bez objednávky. Skontrolujte údaje v bankovej aplikácii, platbu nepotvrdzujte.</p>
+<p><?=h($config['beneficiary'])?> · <?=h(paymentIban())?> · 1,00 € · VS 12345</p>
+<?=paymentImage('data:image/png;base64,'.base64_encode($sample))?>
+</details>
+<?php else:?>
+<p role=alert>PAY by square nie je k dispozícii. Skontrolujte priečinok vendor, súbor pay-frame.rgb.gz a údaje príjemcu.</p>
 <?php endif?>
 </details></section>
 <section><details id="inventory"  <?=!empty($_SESSION['inventory_open'])?'open':''?>>

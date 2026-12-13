@@ -43,7 +43,7 @@ To restore, select a new empty MariaDB database in phpMyAdmin and import the SQL
 
 ## Before launch
 
-Confirm accounting documents, VAT breakdown and numbering, payment QR integration, seller terms and privacy notices. Add operational safeguards including login throttling, audit history, mail retries and backups. Current scope excludes partial payments and refund recording. Cancellation of paid orders requires manual refund review. Overdue reservations require manual cancellation. Event dates are fixed for May 2027. Shirt sizes and the single color are provisional. Customer limits use email as an approximation.
+Confirm accounting documents, VAT breakdown and numbering, seller terms and privacy notices. Add operational safeguards including login throttling, audit history, mail retries and backups. Current scope excludes partial payments and refund recording. Cancellation of paid orders requires manual refund review. Overdue reservations require manual cancellation. Event dates are fixed for May 2027. Shirt sizes and the single color are provisional. Customer limits use email as an approximation.
 
 ## Storefront content
 
@@ -73,3 +73,13 @@ See [the launch checklist](launch-checklist.md) for missing legal content and fe
 Use smtp.gmail.com on port 587 with STARTTLS. Set smtp_user and from to the sending Gmail address. Enable Google two-step verification and create a dedicated app password at https://myaccount.google.com/apppasswords. Enter it only in smtp_password in the private config.php. Keep account credentials out of Git and upload archives. Revoke the app password if it is exposed.
 
 Deploy admin.php, mail.php and the entire vendor directory. Under Prehľad open Test odosielania e-mailov. The button sends a single message from the configured address to itself without creating an order. Check Gmail's Sent folder. SMTP acceptance alone does not confirm delivery. Confirm seller, beneficiary and iban before testing the full order flow. Use a controlled customer mailbox. Sending through Gmail stores order emails and attachments there, so review access and retention before public use.
+
+## PAY by square
+
+Upload admin.php, mail.php, payment.php, pay-frame.rgb.gz (keep this file compressed) and the updated vendor directory together. The encoder runs locally using paybysquare/php, BaconQrCode and PHP zlib. No bank service, shell program or SMTP connection is needed to show the QR on screen. Set beneficiary to the exact account holder name and iban to the bank account in config.php. The checksum check detects entry errors but does not confirm account ownership.
+
+Under Prehľad → Test odosielania e-mailov a PAY by square → Test PAY by square, scan the sample with a supported banking app. Verify recipient, IBAN, EUR 1.00 and variable symbol 12345. Exit without authorising the payment. This preview does not create an order. Check a test order as well, including its confirmation email and proforma.
+
+Unpaid, active orders use the saved total in EUR and the order ID as the variable symbol. The QR omits the optional execution date. The due date is displayed separately. Staff must still verify the incoming transfer before marking an order paid. New pickup emails use the separate collection code. Old email attachments are static and remain scannable after payment or cancellation.
+
+The format and frame come from the [Slovak Banking Association PAY by square resources](https://www.sbaonline.sk/projekt/projekty-z-oblasti-platobnych-sluzieb/). The frame is the official logo_jpg/512/pay-bottom-dark.jpg represented as gzip-compressed 512 × 600 RGB pixels. Keep the 0.1.0 encoder pinned until checking the field layout and decoding QR images from the web, MIME message and rendered PDF again.

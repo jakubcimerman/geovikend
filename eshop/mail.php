@@ -5,7 +5,9 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Writer;
 
-function receipt($o){
+require_once __DIR__.'/payment.php';
+
+function receipt($o,$showQr=true){
     global $config;
     $html='<h2>'.t('done').' #'.$o['id'].'</h2>';
     foreach(lines($o['id']) as $l){
@@ -14,29 +16,53 @@ function receipt($o){
     $html.='<b>'.t('total').' · '.money($o['total']).'</b><p>'.t('pickup').' · Banská Bystrica · 29. 5. 2027</p>';
     if(!$o['paid']&&!$o['cancelled']){
         $html.='<p>'.t('pay').' '.date('d.m.Y',strtotime($o['due'])).'</p>';
-        if($config['iban']) $html.='<p>'.h($config['beneficiary']).'<br>IBAN '.h($config['iban']).'<br>VS '.$o['id'].'</p>';
+        if(paymentIban()&&trim($config['beneficiary']??'')){
+            $html.='<p>'.h($config['beneficiary']).'<br>IBAN '.h(trim(chunk_split(paymentIban(),4,' '))).'<br>VS '.$o['id'].'</p>';
+            if($showQr&&($png=paymentQr($o)))$html.=paymentImage('data:image/png;base64,'.base64_encode($png));
+        }
     }
     return $html;
 }
+function attachProforma(PHPMailer $m,array $o): void {
+    global $config;
+    $c=json_decode($o['customer'],true);
+    $address=implode(', ',[$c['name'],$c['street'],$c['zip'],$c['city'],$c['country']]);
+    $pdf=new Dompdf\Dompdf();
+    $pdf->setPaper('A4');
+    $pdf->loadHtml('<meta charset="utf-8"><style>@page{margin:36pt}body{font:11pt DejaVu Sans;overflow-wrap:break-word}h1{font-size:18pt;margin:0 0 10pt}.seller{width:345pt;min-height:180pt}</style>'
+        .'<div class="seller"><h1>Zálohová faktúra #'.$o['id'].'</h1>'.h($o['created']).'<p>'.nl2br(h($config['seller'])).'</p></div>'
+        .'<p>'.h($address).'</p>'.$m->Body,'UTF-8');
+    $pdf->render();
+    if($png=paymentQr($o)){
+        // Embed raw PNG in the first-page header without Dompdf's GD-dependent file loader.
+        $pdf->getCanvas()->page_script(static function($page,$count,$canvas)use($png){
+            if($page!==1)return;
+            $width=144;
+            $height=$width*600/512;
+            $canvas->get_cpdf()->addPngFromBuf($png,'payment.png',$canvas->get_width()-36-$width,
+                $canvas->get_height()-36-$height,$width,$height);
+        });
+        $m->addStringEmbeddedImage($png,'payment','PAY-by-square.png','base64','image/png');
+        $m->Body.=paymentImage('cid:payment');
+    }
+    $m->addStringAttachment($pdf->output(),'proforma.pdf','base64','application/pdf');
+}
+
 function notifyBuyer($o,$token=null){
     global $config,$lang;
-    if(smtpProblem()||!$config['seller']||(!$token&&(!$config['iban']||!$config['beneficiary'])))return false;
+    if(smtpProblem()||!$config['seller']||(!$token&&(!paymentIban()||!trim($config['beneficiary']??''))))return false;
     $prev=$lang;
     try{
         $lang=$o['lang'];
         $m=mailer($o['email']);
         $m->Subject='GeoVíkend · '.t($token?'code':'done').' #'.$o['id'];
-        $m->Body=receipt($o);
+        $m->Body=receipt($o,false);
         if($token){
             $m->Body.='<h2>'.t('code').' · '.h($token).'</h2>';
             $writer=new Writer(new ImageRenderer(new RendererStyle(300),new SvgImageBackEnd()));
             $m->addStringAttachment($writer->writeString($token),'pickup.svg','base64','image/svg+xml');
         }else{
-            $c=json_decode($o['customer'],true);
-            $pdf=new Dompdf\Dompdf();
-            $pdf->loadHtml('<meta charset="utf-8"><style>body{font-family:DejaVu Sans}</style><h1>Zálohová faktúra #'.$o['id'].'</h1><p>'.h($o['created']).'</p><p>'.nl2br(h($config['seller'])).'</p><p>'.h(implode(', ',[$c['name'],$c['street'],$c['zip'],$c['city'],$c['country']])).'</p>'.$m->Body,'UTF-8');
-            $pdf->render();
-            $m->addStringAttachment($pdf->output(),'proforma.pdf','base64','application/pdf');
+            attachProforma($m,$o);
         }
         if(!$token&&!empty($o['terms_snapshot'])){
             $m->addStringAttachment($o['terms_snapshot'],'podmienky.txt','base64','text/plain; charset=UTF-8');

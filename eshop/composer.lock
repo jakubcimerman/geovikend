@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "091435093b1b5293ee8cb4fb397dd6ff",
+    "content-hash": "fc3e544ff0f4299712c3611ee362e6d3",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -339,6 +339,59 @@
             },
             "time": "2026-12-08T21:56:46+00:00",
             "published-time": "2026-12-08T21:57:45+00:00"
+        },
+        {
+            "name": "paybysquare/php",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/usmansher/paybysquare-php.git",
+                "reference": "fd6ec81b48b226cf7489695f311707fcedd6d807"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/usmansher/paybysquare-php/zipball/fd6ec81b48b226cf7489695f311707fcedd6d807",
+                "reference": "fd6ec81b48b226cf7489695f311707fcedd6d807",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^11.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "PayBySquare\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Pay By Square (Slovak payment QR standard) payload generator. Pure PHP, no extensions, no shell-outs.",
+            "homepage": "https://github.com/usmansher/paybysquare",
+            "keywords": [
+                "IBAN",
+                "bysquare",
+                "pay-by-square",
+                "payment",
+                "qr",
+                "sepa",
+                "slovakia"
+            ],
+            "support": {
+                "issues": "https://github.com/usmansher/paybysquare-php/issues",
+                "source": "https://github.com/usmansher/paybysquare-php/tree/v0.1.0"
+            },
+            "time": "2026-07-22T11:11:19+00:00",
+            "published-time": "2026-07-22T11:18:47+00:00"
         },
         {
             "name": "phpmailer/phpmailer",

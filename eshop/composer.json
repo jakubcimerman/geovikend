@@ -4,6 +4,7 @@
     "ext-pdo_mysql": "*",
     "phpmailer/phpmailer": "^6.10 || ^7.0",
     "dompdf/dompdf": "^3.1",
-    "bacon/bacon-qr-code": "^3.0"
+    "bacon/bacon-qr-code": "^3.0",
+    "paybysquare/php": "0.1.0"
   }
 }
