@@ -182,7 +182,9 @@ function itemsHtml($id){
 }
 ?>
 <!doctype html><html lang=sk><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=activity1"><main class=staff><h1>Správa obchodu</h1>
+<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=activity1"><?php if($role==='admin'&&$page!=='pickup'):?>
+<link rel=stylesheet href="admin.css"><script defer src="admin.js"></script>
+<?php endif?><main class=staff><h1>Správa obchodu</h1>
 <?php
 $success=!empty($_SESSION['pickup_success']);
 $restart=$success&&!empty($_SESSION['restart_camera']);
@@ -245,10 +247,10 @@ foreach($requests as $w):?>
 <details <?=$w['handled']?'':'open'?>>
 <summary>#<?=$w['order_id']?> · <?=h($w['submitted'])?> · <?=$w['handled']?'Vybavené':'Na kontrolu'?> · <?=$w['sent']?'Potvrdené e-mailom':'E-mail neodoslaný'?></summary>
 <p><?=nl2br(h(withdrawalReceipt($w)))?></p>
-<form method=post class=row onsubmit="return confirm('Potvrdiť akciu?')"><?php field()?>
+<form method=post class=row data-context="Odstúpenie #<?=$w['id']?> · Objednávka #<?=$w['order_id']?>" onsubmit="return confirm(event.submitter.dataset.message)"><?php field()?>
 <input type=hidden name=id value="<?=$w['id']?>">
-<button name=action value=receipt>Odoslať potvrdenie</button>
-<?php if(!$w['handled']):?><button name=action value=resolve>Označiť ako vybavené</button><?php endif?>
+<button name=action value=receipt data-message="Zákazníkovi znova odošlete potvrdenie o prijatí odstúpenia.">Odoslať potvrdenie</button>
+<?php if(!$w['handled']):?><button name=action value=resolve data-message="Oznámenie označíte ako vybavené. Objednávka a platba sa nezmenia.">Označiť ako vybavené</button><?php endif?>
 </form></details>
 <?php endforeach?></section>
 <?php elseif($page==='activity'): activityPage();?>
@@ -290,7 +292,7 @@ foreach($requests as $w):?>
 </details></section>
 <section><details id="inventory"  <?=!empty($_SESSION['inventory_open'])?'open':''?>>
 <summary>Ceny a dostupnosť</summary>
-<p>Kapacita zahŕňa aj objednané a vydané kusy. Pár odpočíta jeden kus z každej farby.</p>
+<details class=hint><summary>Čo znamená kapacita?</summary>Kapacita zahŕňa aj objednané a vydané kusy. Pár odpočíta jeden kus z každej farby. Zrušením objednávky sa kusy uvoľnia.</details>
 <?php
 unset($_SESSION['inventory_open']);
 $db->beginTransaction();
@@ -345,19 +347,20 @@ $today=date('Y-m-d');?>
 <div class=row>
 <h2><?=$cancelled?'Zrušené objednávky':'Objednávky'?></h2>
 <?php if(!$cancelled):?>
+<details class=actions><summary>Exportovať</summary>
 <form method=post><?php field()?>
-<button name=action value=documents>Stiahnuť všetky doklady (ZIP)</button>
+<button type=button onclick="document.querySelector('#export').showModal()">Objednávky (CSV / PDF)</button>
+<button name=action value=documents>Všetky doklady (ZIP)</button>
 <button name=action value=collection_list>Výdajný zoznam na tlač</button>
-</form>
-<button type=button onclick="document.querySelector('#export').showModal()">Exportovať</button>
+</form></details>
 <?php
 $targets=query('SELECT id,email,due,total FROM orders WHERE paid IS NULL AND cancelled IS NULL
     AND collected IS NULL AND due < ? AND (reminder_sent IS NULL OR reminder_sent < ?) ORDER BY due,id',[$today,$today])->fetchAll();
 ?>
-<button type=button onclick="document.getElementById('reminders').showModal()" <?=$targets?'':'disabled'?>>Pripomenúť po splatnosti (<?=count($targets)?>)</button>
+<button class=warn type=button onclick="document.getElementById('reminders').showModal()" <?=$targets?'':'disabled'?>>Pripomenúť po splatnosti (<?=count($targets)?>)</button>
 <dialog id=reminders aria-labelledby=reminderTitle>
 <h2 id=reminderTitle>Pripomienky platby</h2>
-<p>Pred odoslaním skontrolujte platby v banke. Zoznam zahŕňa všetky neuhradené objednávky po splatnosti bez ohľadu na filtre. Každej objednávke pošleme najviac jednu pripomienku denne.</p>
+<p>Pred odoslaním skontrolujte platby v banke.</p><details class=hint open><summary>Kto dostane pripomienku?</summary>Zoznam zahŕňa všetky neuhradené objednávky po splatnosti bez ohľadu na filtre. Každej objednávke pošleme najviac jednu pripomienku denne.</details>
 <ol style="max-height:35vh;overflow:auto;overflow-wrap:anywhere">
 <?php foreach($targets as $target):?>
 <li data-id="<?=$target['id']?>">#<?=$target['id']?> · <?=h($target['email'])?> · <?=money($target['total'])?> · splatnosť <?=$target['due']?> <b></b></li>
@@ -412,27 +415,47 @@ $states=['all',$o['paid']?'paid':'unpaid',$o['collected']?'collected':'pending']
 if($overdue)$states[]='overdue';
 ?>
 <article data-states="<?=implode(' ',$states)?>"><section><div class=order-info>
-<h2>#<?=$o['id']?> · <?=h($c['nick']?:$c['name'])?> · <?=money($o['total'])?></h2>
-<?=h($o['created'])?> · <?=h($o['email'])?> · GC<?=variableSymbol($o['id'])?> · VS <?=variableSymbol($o['id'])?> · <a href="<?=h(statusPath($o,$o['lang']))?>">Stav objednávky</a>
-<p><b><?=$o['paid']?'Zaplatené '.$o['paid']:($overdue?'Po splatnosti':'Nezaplatené')?> · <?=$o['cancelled']?'Zrušené '.($o['paid']?'— preveriť vrátenie platby':''):($o['collected']?'Vydané '.$o['collected']:'Nevydané')?></b> · Splatnosť <?=$o['due']?> · <?=$o['mail_sent']?'E-mail odoslaný':'E-mail neodoslaný'?></p>
+<div class=card-title><h2>#<?=$o['id']?> · <?=h($c['nick']?:$c['name'])?></h2><strong><?=money($o['total'])?></strong></div>
+<div class=badges>
+<?php if($cancelled):?><span class=cancelled>Zrušené</span><?php endif?>
+<?php if($o['paid']):?><span class=paid>Zaplatené</span>
+<?php elseif($overdue):?><span class=overdue>Po splatnosti</span>
+<?php else:?><span class=unpaid><?=$cancelled?'Nezaplatené':'Čaká na platbu'?></span><?php endif?>
+<?php if(!$cancelled):?><span class="<?=$o['collected']?'collected':'pending'?>"><?=$o['collected']?'Vydané':'Nevydané'?></span>
+<?php elseif($o['paid']):?><b>Preveriť vrátenie platby</b><?php endif?>
+<?php if(!$o['mail_sent']):?><span class=overdue>E-mail neodoslaný</span><?php endif?>
+</div>
+<div class=meta><?=h($o['created'])?> · <?=h($o['email'])?><br>
+<b>VS <?=variableSymbol($o['id'])?></b> · Splatnosť <?=date('d.m.Y',strtotime($o['due']))?></div>
 <?php if($o['reminder_sent']):?><p>Posledná pripomienka · <?=h($o['reminder_sent'])?> · Celkom odoslaných: <?=$o['reminder_count']?></p><?php endif?>
-<details><summary>Podrobnosti</summary><?=h(implode(' · ',$c))?><?php itemsHtml($o['id']);?></details></div>
-<form method=post class=row>
+<details><summary>Podrobnosti objednávky</summary>
+GC<?=variableSymbol($o['id'])?> · <?=$o['mail_sent']?'E-mail odoslaný':'E-mail neodoslaný'?>
+<?php foreach(['paid'=>'Zaplatené','collected'=>'Vydané','cancelled'=>'Zrušené'] as $key=>$label)if($o[$key])echo ' · '.$label.' '.h($o[$key]);?><br><?=h(implode(' · ',$c))?><?php itemsHtml($o['id']);?></details></div>
+<div class=card-footer><form method=post class=documents>
+<a href="<?=h(statusPath($o,$o['lang']))?>">Stav objednávky ↗</a>
 <?php field()?>
 <input type=hidden name=action value=document><input type=hidden name=id value="<?=$o['id']?>">
 <?php foreach(['invoice'=>'Predfaktúra','receipt'=>'Pokladničný doklad'] as $kind=>$label):
 if($kind==='receipt'&&!$o['paid'])continue;
 $missing=empty($archived[$o['id']][$kind]);?>
 <button name=kind value="<?=$kind?>" <?php if($missing):?>onclick="return confirm('Doklad v archíve chýba. Vytvoriť a uložiť PDF z údajov objednávky a aktuálnych nastavení? Môže sa líšiť od pôvodného dokladu.')"<?php endif?>>
-<?=$label?> · <?=$missing?'Vytvoriť PDF':'Stiahnuť PDF'?></button>
+<?=$label?><?=$missing?' · Vytvoriť PDF':''?></button>
 <?php endforeach?>
 </form>
 <?php if(!$o['collected']&&!$o['cancelled']):?>
-<form method=post class=row onsubmit="return confirm(event.submitter?.value==='remind'?'Skontrolovali ste platbu v banke? Odoslať pripomienku k objednávke #<?=$o['id']?>?':'Potvrdiť akciu?')"><?php field();?><input type=hidden name=id value="<?=$o['id']?>">
-<?php if(!$o['paid']):?><button name=action value=paid>Označiť ako zaplatené</button>
-<button name=action value=remind <?=$o['reminder_sent']>=$today?'disabled':''?>>Pripomenúť platbu</button><?php endif?>
-<button name=action value=resend><?=$o['paid']?'Nahradiť kód a odoslať':'Znova odoslať'?></button>
-<button name=action value=cancel>Zrušiť objednávku</button></form><?php endif?>
+<form method=post class=operations data-context="#<?=$o['id']?> · <?=h($c['nick']?:$c['name'])?> · <?=money($o['total'])?>" onsubmit="return confirm(event.submitter.dataset.message)">
+<?php field();?><input type=hidden name=id value="<?=$o['id']?>">
+<?php if(!$o['paid']):?><button name=action value=paid data-message="Skontrolujte pripísanie platby s VS <?=variableSymbol($o['id'])?> v banke. Zákazníkovi odošlete pokladničný doklad a kód na vyzdvihnutie.">Označiť ako zaplatené</button><?php endif?>
+<details class=actions><summary>Ďalšie</summary><div>
+<?php if(!$o['paid']):?>
+<button class=warn name=action value=remind data-message="Skontrolujte platbu v banke. Zákazníkovi odošlete pripomienku s platobnými údajmi a predfaktúrou." <?=$o['reminder_sent']>=$today?'disabled':''?>>Pripomenúť platbu</button>
+<button name=action value=resend data-message="Zákazníkovi znova odošlete potvrdenie objednávky s predfaktúrou.">Znova odoslať e-mail</button>
+<?php else:?>
+<button class=warn name=action value=resend data-message="Pôvodný kód okamžite prestane platiť. Zákazníkovi odošlete nový kód a pokladničný doklad.">Nahradiť kód a odoslať</button>
+<?php endif?>
+<button class=danger name=action value=cancel data-message="Rezervované produkty sa vrátia do dostupných zásob. Zrušenie je nevratné.<?=$o['paid']?' Platba sa nevráti automaticky. Vrátenie vybavte osobitne.':''?>">Zrušiť objednávku</button>
+<details class=hint><summary>Čo sa zmení?</summary><?=$o['paid']?'Nový kód zneplatní pôvodný. ':''?>Zrušenie uvoľní zásoby. Peniaze sa nevrátia automaticky.</details>
+</div></details></form><?php endif?></div>
 </section></article><?php endforeach?>
 <script>
 const search=document.getElementById('orderSearch');

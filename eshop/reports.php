@@ -17,6 +17,8 @@ function salesOverview(){
         GROUP BY sku,variant,settled')->fetchAll();
     $cancelled=query('SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS cents FROM orders
         WHERE paid IS NOT NULL AND cancelled IS NOT NULL')->fetch();
+    $counts=query('SELECT COUNT(CASE WHEN paid IS NULL AND due < ? THEN 1 END) AS overdue,
+        COUNT(CASE WHEN collected IS NULL THEN 1 END) AS pending FROM orders WHERE cancelled IS NULL',[date('Y-m-d')])->fetch();
     $db->commit();
 
     $products=array_fill_keys(['silver','copper','pair','swg','shirt'],[0,0,0,0]);
@@ -43,11 +45,17 @@ function salesOverview(){
     ?>
     <section>
     <h2>Prehľad predaja</h2>
-    <div class=metrics>
-    <?php foreach([['Prijaté',$paid,$nPaid],['Očakávané',$unpaid,$nDue],['Spolu',$paid+$unpaid,$nPaid+$nDue]] as [$label,$amount,$n]):?>
-    <div><?=$label?><strong><?=money($amount)?></strong>Počet objednávok: <?=$n?></div>
+    <div class=dashboard>
+    <?php foreach([
+        'paid'=>['Prijaté platby',money($paid)],
+        'unpaid'=>['Čaká na platbu',money($unpaid)],
+        'overdue'=>['Po splatnosti',$counts['overdue']],
+        'pending'=>['Nevydané',$counts['pending']]
+    ] as $key=>[$label,$value]):?>
+    <a class="<?=$key?>" href="?page=orders&amp;filter=<?=$key?>"><?=$label?> ↗<strong><?=$value?></strong></a>
     <?php endforeach?>
     </div>
+    <p>Spolu <b><?=money($paid+$unpaid)?></b> · Objednávky: <?=$nPaid+$nDue?> (zaplatené: <?=$nPaid?>, nezaplatené: <?=$nDue?>)</p>
     <div class=tablewrap><table class=sales>
     <thead><tr><th rowspan=2>Produkt</th><th colspan=3>Počet kusov</th><th colspan=3>Suma vrátane DPH</th></tr>
     <tr><th>Uhradené</th><th>Neuhradené</th><th>Spolu</th><th>Prijaté</th><th>Očakávané</th><th>Spolu</th></tr></thead>

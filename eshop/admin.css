@@ -1,0 +1,47 @@
+.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dashboard a{border-radius:14px;padding:16px;text-decoration:none;font-weight:bold}
+.dashboard strong{display:block;font:normal 30px Anton,sans-serif;margin-top:8px}
+.dashboard a:hover{outline:2px solid currentColor}
+.paid{background:#d7edce;color:#17452b}
+.unpaid{background:#ffdfac;color:#683600}
+.overdue{background:#ffe0dc;color:#8c201e}
+.pending{background:#e8e7d9;color:#38443c}
+.collected{background:#dcecff;color:#154478}
+.cancelled{background:#454943;color:white}
+.card-title,.card-footer,.documents,.operations,.badges{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-title,.card-footer{justify-content:space-between}
+.card-title h2{margin:0;min-width:0}
+.card-title strong{font-size:21px}
+.badges{margin:10px 0}
+.badges span{font-size:14px;font-weight:bold;padding:4px 11px;border-radius:20px}
+.meta{color:#45594f;font-size:15px}
+.card-footer{border-top:1px solid #dedcc6;padding-top:14px}
+.documents a{color:inherit;font-weight:bold;font-size:14px}
+.staff button,.actions>summary{font-size:14px;min-height:42px}
+.staff svg{width:18px;height:18px;vertical-align:middle;margin-right:6px;flex-shrink:0}
+.staff :is(.documents,.actions) button,.actions>summary,.staff button:is([value=logout],[value=backup],[value=test_mail],#closeReminders,.back){
+background:transparent;color:#133d2e;border:1px solid #809481;padding:9px 12px;border-radius:10px}
+.staff button.warn,.staff #sendReminders{background:#ffdc99;color:#633500;border:1px solid #cf912c}
+.staff button.danger{background:#fff8e9;color:#98251b;border:1px solid #bc463d}
+.staff button.danger:hover{background:#98251b;color:white}
+.staff button:disabled{opacity:.55;cursor:not-allowed}
+.staff button:hover:enabled,.actions>summary:hover{box-shadow:0 0 0 2px #133d2e44}
+.actions{position:relative}
+.actions>summary,.hint>summary{list-style:none;display:flex;align-items:center;margin:0}
+.actions>summary:after{content:'⌄';margin-left:10px}
+.actions[open]>summary:after{content:'⌃'}
+.actions>div,.actions>form{position:absolute;z-index:5;right:0;top:calc(100% + 5px);width:min(290px,78vw);padding:12px;background:#fff8e9;box-shadow:0 8px 26px #133d2e38;border:1px solid #dedcc6;border-radius:14px;display:grid;gap:8px}
+.actions button{text-align:left}
+.actions.up>div{top:auto;bottom:calc(100% + 5px)}
+.hint{font-size:14px;margin:8px 0;color:#405849;white-space:normal}
+.hint>summary{margin-bottom:5px}
+.staff dialog{max-width:92vw}
+.staff #decision{width:min(460px,92vw);overflow-wrap:anywhere}
+@media(max-width:800px){
+.dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.dashboard a{padding:10px;font-size:14px}
+.dashboard strong{font-size:23px}
+.operations{width:100%;justify-content:flex-end}
+.actions>form{right:auto;left:0}
+.actions.align-right>form{right:0;left:auto}
+}
