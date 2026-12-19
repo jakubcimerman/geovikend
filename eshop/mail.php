@@ -19,7 +19,10 @@ function receipt($o,$showQr=true,$statusPage=false){
     if(!$o['paid']&&!$o['cancelled']){
         $html.='<p>'.t($statusPage?'dueDate':'pay').' '.date('d.m.Y',strtotime($o['due'])).'</p>';
         if(paymentIban()&&trim($config['beneficiary']??'')){
-            $html.='<p>'.h($config['beneficiary']).'<br>IBAN '.h(trim(chunk_split(paymentIban(),4,' '))).'<br>VS '.variableSymbol($o['id']).'</p>';
+            $html.='<p><b>'.t('payee').':</b> '.h($config['beneficiary'])
+                .'<br><b>IBAN:</b> '.h(trim(chunk_split(paymentIban(),4,' ')))
+                .'<br><b>'.t('paymentAmount').':</b> '.money($o['total'])
+                .'<br><b>VS:</b> '.variableSymbol($o['id']).'</p>';
             if($showQr&&($png=paymentQr($o)))$html.=paymentImage('data:image/png;base64,'.base64_encode($png));
         }
     }
