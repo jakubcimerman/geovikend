@@ -5,6 +5,10 @@ use PayBySquare\Base32Hex;
 use PayBySquare\Lzma\Lzma1Encoder;
 use PayBySquare\Payment;
 
+function variableSymbol(int $id): string {
+    return sprintf('27%03d',$id);
+}
+
 function paymentIban(): string {
     global $config;
     $iban=strtoupper(preg_replace('/\s+/','',$config['iban']??''));
@@ -24,7 +28,7 @@ function paymentPayload(array $order): string {
         amount:$order['total']/100,
         iban:paymentIban(),
         beneficiaryName:$config['beneficiary'],
-        variableSymbol:(string)$order['id'],
+        variableSymbol:variableSymbol($order['id']),
         note:'GeoVikend 2027'
     );
     // PAY 1.2.0: the library defaults to today's date. Leave field 5 empty

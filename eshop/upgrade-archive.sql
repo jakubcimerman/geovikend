@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS order_documents (
+ order_id INT UNSIGNED NOT NULL,
+ kind ENUM('invoice','receipt') NOT NULL,
+ created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ pdf MEDIUMBLOB NOT NULL,
+ PRIMARY KEY(order_id,kind),
+ FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

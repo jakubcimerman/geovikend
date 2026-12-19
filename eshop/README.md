@@ -78,9 +78,9 @@ Deploy admin.php, mail.php and the entire vendor directory. Under Prehľad open 
 
 Upload admin.php, mail.php, payment.php, pay-frame.rgb.gz (keep this file compressed) and the updated vendor directory together. The encoder runs locally using paybysquare/php, BaconQrCode and PHP zlib. No bank service, shell program or SMTP connection is needed to show the QR on screen. Set beneficiary to the exact account holder name and iban to the bank account in config.php. The checksum check detects entry errors but does not confirm account ownership.
 
-Under Prehľad → Test odosielania e-mailov a PAY by square → Test PAY by square, scan the sample with a supported banking app. Verify recipient, IBAN, EUR 1.00 and variable symbol 12345. Exit without authorising the payment. This preview does not create an order. Check a test order as well, including its confirmation email and proforma.
+Under Prehľad → Test odosielania e-mailov a PAY by square → Test PAY by square, scan the sample with a supported banking app. Verify recipient, IBAN, EUR 1.00 and variable symbol 27003. Exit without authorising the payment. This preview does not create an order. Check a test order as well, including its confirmation email and proforma.
 
-Unpaid, active orders use the saved total in EUR and the order ID as the variable symbol. The QR omits the optional execution date. The due date is displayed separately. Staff must still verify the incoming transfer before marking an order paid. New pickup emails use the separate collection code. Old email attachments are static and remain scannable after payment or cancellation.
+Unpaid, active orders use the saved total in EUR and 27 followed by the order ID padded to at least three digits as the variable symbol. The QR omits the optional execution date. The due date is displayed separately. Staff must still verify the incoming transfer before marking an order paid. New pickup emails use the separate collection code. Old email attachments are static and remain scannable after payment or cancellation.
 
 The format and frame come from the [Slovak Banking Association PAY by square resources](https://www.sbaonline.sk/projekt/projekty-z-oblasti-platobnych-sluzieb/). The frame is the official logo_jpg/512/pay-bottom-dark.jpg represented as gzip-compressed 512 × 600 RGB pixels. Keep the 0.1.0 encoder pinned until checking the field layout and decoding QR images from the web, MIME message and rendered PDF again.
 
@@ -101,3 +101,17 @@ Shared logins identify roles only. The log records successful sign-ins, explicit
 Upload status.php, core.php, mail.php, index.php, lang.php, admin.php and shop.css together. Set shop_url in config.php to the HTTPS storefront directory including its actual deployment path. Without a valid HTTPS URL the checkout link still works but emails omit it. No schema change is needed.
 
 Checkout, order emails, payment reminders and pickup emails link to a read-only page. Anyone holding the signed link can see the items, total, status and outstanding payment instructions. Keep links and server access logs private. Links stay valid while the order and its original random request key exist. Pickup codes remain separate. Existing emails do not gain links retroactively.
+
+## Slovak order documents
+
+Import upgrade-invoices.sql once on existing installations before uploading invoices.php, mail.php, payment.php, admin.php and backup.php together. The payment_receipts table assigns BU numbers to existing paid orders in payment timestamp and order ID order. Check the starting numbers against any documents already issued elsewhere before deploying. New installations use schema.sql.
+
+Order 3 uses GC27003 and VS 27003. Earlier emails may still show the old order ID as VS. The Slovak proforma uses the order date for issue and delivery, configured seller and bank details, and 23% VAT included in prices. The paid email attaches the receipt alongside the pickup code. Payment confirmation time supplies the receipt date. Resends reuse the archived PDFs.
+
+## Private PDF archive
+
+After upgrade-invoices.sql, import upgrade-archive.sql once on existing shops. Upload archive.php, invoices.php, mail.php, admin.php and backup.php together. New installations include both migrations in schema.sql. No public PDF directory or ZIP extension is required.
+
+The order_documents table stores one original PDF per order and type before mail delivery. Admins can download individual files or use Objednávky → Stiahnuť všetky doklady (ZIP) for the entire archive including cancelled orders, independent of filters. Older missing documents can be generated individually with Vytvoriť PDF using current settings. The ZIP only includes stored documents. Activity logs record export requests.
+
+Shop backups include the binary data as hexadecimal SQL, increasing backup size. Keep backups and downloads private. Cancelling an order preserves its files. Deleting its database row also deletes the archived files.

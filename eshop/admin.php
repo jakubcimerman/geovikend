@@ -51,6 +51,10 @@ if($post){
                 'failed'=>'Pripomienka neodoslaná. Skontrolujte SMTP a platobné údaje.',
                 'skipped'=>'Pripomienka preskočená. Skontrolujte stav objednávky a poslednú pripomienku.'
             };
+        }elseif($action==='documents'||$action==='document'){
+            require_once __DIR__.'/archive.php';
+            if($action==='documents')downloadDocumentArchive();
+            downloadDocument($id,(string)($_POST['kind']??''));
         }elseif($action==='backup'){
             require_once __DIR__.'/backup.php';
             logActivity('backup');
@@ -145,6 +149,7 @@ if($post){
                 if($action==='paid'&&$o['paid'])throw new DomainException('Už zaplatené.');
                 if($action==='paid'||$o['paid']){
                     $token=strtoupper(bin2hex(random_bytes(8)));
+                    if($action==='paid')query('INSERT INTO payment_receipts(order_id) VALUES(?)',[$id]);
                     query('UPDATE orders SET paid=COALESCE(paid,NOW()),token_hash=?,mail_sent=0 WHERE id=?',[hash('sha256',$token),$id]);
                     logActivity($action==='paid'?'paid':'replace',$id);
                 }
@@ -250,7 +255,7 @@ foreach($requests as $w):?>
 <?php elseif($page==='overview'): salesOverview();?>
 <section><details>
 <summary>Záloha databázy</summary>
-<p>Záloha obsahuje produkty, všetky objednávky vrátane zrušených, položky objednávok, odstúpenia od zmluvy a denník aktivít. Neobsahuje konfiguráciu ani súbory obchodu.</p>
+<p>Záloha obsahuje produkty, všetky objednávky vrátane zrušených, položky objednávok, odstúpenia od zmluvy, denník aktivít a PDF doklady. Neobsahuje konfiguráciu ani súbory obchodu.</p>
 <p><strong>Súbor obsahuje osobné údaje.</strong> Uložte ho na bezpečné miesto. Obnovujte iba do prázdnej databázy.</p>
 <form method=post><?php field()?>
 <button name=action value=backup>Stiahnuť zálohu (.sql)</button>
@@ -273,10 +278,10 @@ foreach($requests as $w):?>
 <p role=alert>IBAN v config.php nemá platný formát alebo kontrolný súčet. Platobné pokyny sa neodošlú.</p>
 <?php elseif(empty($config['beneficiary'])||empty($config['iban'])):?>
 <p>Na odosielanie objednávok s platobnými údajmi doplňte v config.php príjemcu platby (beneficiary) a IBAN.</p>
-<?php elseif($sample=paymentQr(['id'=>12345,'total'=>100,'paid'=>null,'cancelled'=>null])):?>
+<?php elseif($sample=paymentQr(['id'=>3,'total'=>100,'paid'=>null,'cancelled'=>null])):?>
 <details><summary>Test PAY by square</summary>
 <p>Ukážka bez objednávky. Skontrolujte údaje v bankovej aplikácii, platbu nepotvrdzujte.</p>
-<p><?=h($config['beneficiary'])?> · <?=h(paymentIban())?> · 1,00 € · VS 12345</p>
+<p><?=h($config['beneficiary'])?> · <?=h(paymentIban())?> · 1,00 € · VS <?=variableSymbol(3)?></p>
 <?=paymentImage('data:image/png;base64,'.base64_encode($sample))?>
 </details>
 <?php else:?>
@@ -341,6 +346,7 @@ $today=date('Y-m-d');?>
 <h2><?=$cancelled?'Zrušené objednávky':'Objednávky'?></h2>
 <?php if(!$cancelled):?>
 <form method=post><?php field()?>
+<button name=action value=documents>Stiahnuť všetky doklady (ZIP)</button>
 <button name=action value=collection_list>Výdajný zoznam na tlač</button>
 </form>
 <button type=button onclick="document.querySelector('#export').showModal()">Exportovať</button>
@@ -396,6 +402,8 @@ $targets=query('SELECT id,email,due,total FROM orders WHERE paid IS NULL AND can
 </div>
 <?php
 
+$archived=[];
+foreach(query('SELECT order_id,kind FROM order_documents') as $doc)$archived[$doc['order_id']][$doc['kind']]=true;
 $orders=query('SELECT * FROM orders WHERE cancelled IS '.($cancelled?'NOT NULL ORDER BY cancelled DESC,id DESC':'NULL ORDER BY id DESC'));
 foreach($orders as $o):
 $c=json_decode($o['customer'],true);
@@ -405,10 +413,20 @@ if($overdue)$states[]='overdue';
 ?>
 <article data-states="<?=implode(' ',$states)?>"><section><div class=order-info>
 <h2>#<?=$o['id']?> · <?=h($c['nick']?:$c['name'])?> · <?=money($o['total'])?></h2>
-<?=h($o['created'])?> · <?=h($o['email'])?> · <a href="<?=h(statusPath($o,$o['lang']))?>">Stav objednávky</a>
+<?=h($o['created'])?> · <?=h($o['email'])?> · GC<?=variableSymbol($o['id'])?> · VS <?=variableSymbol($o['id'])?> · <a href="<?=h(statusPath($o,$o['lang']))?>">Stav objednávky</a>
 <p><b><?=$o['paid']?'Zaplatené '.$o['paid']:($overdue?'Po splatnosti':'Nezaplatené')?> · <?=$o['cancelled']?'Zrušené '.($o['paid']?'— preveriť vrátenie platby':''):($o['collected']?'Vydané '.$o['collected']:'Nevydané')?></b> · Splatnosť <?=$o['due']?> · <?=$o['mail_sent']?'E-mail odoslaný':'E-mail neodoslaný'?></p>
 <?php if($o['reminder_sent']):?><p>Posledná pripomienka · <?=h($o['reminder_sent'])?> · Celkom odoslaných: <?=$o['reminder_count']?></p><?php endif?>
 <details><summary>Podrobnosti</summary><?=h(implode(' · ',$c))?><?php itemsHtml($o['id']);?></details></div>
+<form method=post class=row>
+<?php field()?>
+<input type=hidden name=action value=document><input type=hidden name=id value="<?=$o['id']?>">
+<?php foreach(['invoice'=>'Predfaktúra','receipt'=>'Pokladničný doklad'] as $kind=>$label):
+if($kind==='receipt'&&!$o['paid'])continue;
+$missing=empty($archived[$o['id']][$kind]);?>
+<button name=kind value="<?=$kind?>" <?php if($missing):?>onclick="return confirm('Doklad v archíve chýba. Vytvoriť a uložiť PDF z údajov objednávky a aktuálnych nastavení? Môže sa líšiť od pôvodného dokladu.')"<?php endif?>>
+<?=$label?> · <?=$missing?'Vytvoriť PDF':'Stiahnuť PDF'?></button>
+<?php endforeach?>
+</form>
 <?php if(!$o['collected']&&!$o['cancelled']):?>
 <form method=post class=row onsubmit="return confirm(event.submitter?.value==='remind'?'Skontrolovali ste platbu v banke? Odoslať pripomienku k objednávke #<?=$o['id']?>?':'Potvrdiť akciu?')"><?php field();?><input type=hidden name=id value="<?=$o['id']?>">
 <?php if(!$o['paid']):?><button name=action value=paid>Označiť ako zaplatené</button>
