@@ -150,7 +150,7 @@ function exportOrders($format,$includeCancelled){
     th{background:#e4ecdb}tr{page-break-inside:avoid}
     @media print{button,.help{display:none}}
     </style></head><body>
-    <h1>GeoVíkend 2027 · Objednávky</h1>
+    <h1>Stredoslovenský Geovíkend 2027 · Objednávky</h1>
     <p><?=date('d.m.Y H:i')?> · <?=$includeCancelled?'Vrátane zrušených':'Bez zrušených objednávok'?></p>
     <table><thead><tr><th style="width:12%">Číslo / dátum</th><th style="width:24%">Zákazník / GC nick</th><th style="width:34%">Položky</th><th>Stav</th><th style="width:11%">Suma</th></tr></thead><tbody>
     <?php foreach(exportRows($includeCancelled) as $o):?>
@@ -181,7 +181,7 @@ function printCollectionList(){
     ?>
     <!doctype html><html lang="sk"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>GeoVíkend 2027 · Výdajný zoznam · <?=date('Y-m-d-His')?></title>
+    <title>Stredoslovenský Geovíkend 2027 · Výdajný zoznam · <?=date('Y-m-d-His')?></title>
     <style>
     @page{size:A4 portrait;margin:12mm}
     body{font:10pt/1.35 Arial,sans-serif;color:#111;max-width:190mm;margin:0 auto}
@@ -203,7 +203,7 @@ function printCollectionList(){
     <table>
     <colgroup><col style="width:12%"><col style="width:26%"><col style="width:41%"><col style="width:21%"></colgroup>
     <thead><tr><th colspan=4 class=heading>
-    <h1>GeoVíkend 2027 · Výdajný zoznam</h1>
+    <h1>Stredoslovenský Geovíkend 2027 · Výdajný zoznam</h1>
     <?=date('d.m.Y H:i')?> · Zaplatené a nevydané objednávky (<?=count($orders)?>) · Zoradené podľa GC nicku alebo mena
     </th></tr>
     <tr><th>Číslo</th><th>GC nick / meno</th><th>Položky</th><th>Vydané / čas</th></tr></thead>

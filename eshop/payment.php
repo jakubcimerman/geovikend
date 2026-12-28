@@ -29,7 +29,7 @@ function paymentPayload(array $order): string {
         iban:paymentIban(),
         beneficiaryName:$config['beneficiary'],
         variableSymbol:variableSymbol($order['id']),
-        note:'GeoVikend 2027'
+        note:'Stredoslovenský Geovíkend 2027'
     );
     // PAY 1.2.0: the library defaults to today's date. Leave field 5 empty
     // so the bank can execute immediately even when scanning an older PDF.

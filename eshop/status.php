@@ -22,7 +22,7 @@ if(!$o||!hash_equals(statusSignature($o),$key)){
 if(in_array($_GET['lang']??'',LANGS,true))$lang=$_GET['lang'];
 ?>
 <!doctype html><html lang="<?=$lang?>"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>GeoVíkend • <?=t('orderStatus')?></title><link rel=stylesheet href="shop.css?v=status1">
+<title>Stredoslovenský Geovíkend 2027 • <?=t('orderStatus')?></title><link rel=stylesheet href="shop.css?v=status1">
 <?php shopHeader($params)?>
 <main class=order-status>
 <h1><?=t('orderStatus')?><?=$o?' #'.$id:''?></h1>

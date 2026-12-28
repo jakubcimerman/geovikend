@@ -1,7 +1,7 @@
 <?php
 if(!defined('LANGS'))exit;
 return [
-    "Allgemeine Geschäftsbedingungen · GeoVíkend 2027
+    "Allgemeine Geschäftsbedingungen · Stredoslovenský Geovíkend 2027
 
 Verkäufer
 $seller

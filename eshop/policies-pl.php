@@ -1,7 +1,7 @@
 <?php
 if(!defined('LANGS'))exit;
 return [
-    "Regulamin · GeoVíkend 2027
+    "Regulamin · Stredoslovenský Geovíkend 2027
 
 Sprzedawca
 $seller

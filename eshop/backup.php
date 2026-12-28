@@ -21,7 +21,7 @@ function buildShopBackup(PDO $db){
         $db->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY,false);
         $db->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
         $db->beginTransaction();
-        $write("-- GeoVíkend · ".date(DATE_ATOM)."\n-- Import into an empty MariaDB database.\nSET NAMES utf8mb4;\n\n");
+        $write("-- Stredoslovenský Geovíkend · ".date(DATE_ATOM)."\n-- Import into an empty MariaDB database.\nSET NAMES utf8mb4;\n\n");
         foreach(SHOP_TABLES as $table){
             $schema=$db->query("SHOW CREATE TABLE `$table`");
             $ddl=$schema->fetchColumn(1);
@@ -47,7 +47,7 @@ function buildShopBackup(PDO $db){
             }
             $write("-- $table: $count\n");
         }
-        $write("COMMIT;\n-- End of GeoVíkend backup\n");
+        $write("COMMIT;\n-- End of Stredoslovenský Geovíkend backup\n");
         $db->commit();
         if(!rewind($file))throw new RuntimeException('Cannot read backup stream');
         return $file;

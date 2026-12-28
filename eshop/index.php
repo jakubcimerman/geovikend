@@ -48,7 +48,7 @@ function counter($code,$price,$label,$available=null){
 }
 ?>
 <!doctype html><html lang="<?=$lang?>"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>GeoVíkend • <?=t('shop')?></title><link rel=stylesheet href="shop.css">
+<title>Stredoslovenský Geovíkend 2027 • <?=t('shop')?></title><link rel=stylesheet href="shop.css">
 <?php shopHeader(isset($_GET['done'])?['done'=>1]:[])?>
 <main><h1><?=t('shop')?></h1><p><?=t('pickup')?> · Banská Bystrica · 29. 5. 2027</p>
 <?php if(isset($_GET['done'],$_SESSION['last'])&&($o=order($_SESSION['last']))):?>

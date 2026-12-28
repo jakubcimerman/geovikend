@@ -1,7 +1,7 @@
 <?php
 if(!defined('LANGS'))exit;
 return [
-    "Általános szerződési feltételek · GeoVíkend 2027
+    "Általános szerződési feltételek · Stredoslovenský Geovíkend 2027
 
 Eladó
 $seller

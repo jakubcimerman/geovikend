@@ -1,4 +1,4 @@
-# GeoVíkend shop prototype
+# Stredoslovenský Geovíkend shop prototype
 
 Use a private test deployment with fictitious customer data. An unlisted path is still reachable. There is no mail sandbox. With SMTP configured, real messages are sent.
 

@@ -17,7 +17,7 @@ function policies(){
         return array_combine(['terms','withdrawal','complaints','privacy'],$docs);
     }
     return [
-    'terms'=>"Obchodné podmienky · GeoVíkend 2027
+    'terms'=>"Obchodné podmienky · Stredoslovenský Geovíkend 2027
 
 Predávajúci
 $seller

@@ -62,9 +62,9 @@ function sendTestMail(){
     if($problem=smtpProblem())throw new DomainException($problem);
     try{
         $m=mailer($config['from']);
-        $m->Subject='GeoVíkend · Test odosielania '.date('d.m.Y H:i:s');
+        $m->Subject='Stredoslovenský Geovíkend · Test odosielania '.date('d.m.Y H:i:s');
         $m->isHTML(false);
-        $m->Body='Toto je skúšobná správa z obchodu GeoVíkend. Nebola vytvorená žiadna objednávka.';
+        $m->Body='Toto je skúšobná správa z obchodu Stredoslovenský Geovíkend 2027. Nebola vytvorená žiadna objednávka.';
         $m->send();
     }catch(Throwable $e){
         // Never put raw SMTP diagnostics or credentials into the admin page.
@@ -89,7 +89,7 @@ function mailer($email){
     $m->Password=$config['smtp_host']==='smtp.gmail.com'
         ?str_replace(' ','',trim($config['smtp_password'])):$config['smtp_password'];
     $m->CharSet='UTF-8';
-    $m->setFrom($config['from'],'GeoVíkend');
+    $m->setFrom($config['from'],'Stredoslovenský Geovíkend');
     $m->addAddress($email);
     $m->isHTML();
     if(filter_var(publicEmail(),FILTER_VALIDATE_EMAIL)) $m->addReplyTo(publicEmail());
@@ -103,7 +103,7 @@ function sendWithdrawal($w){
     if(smtpProblem())return false;
     try{
         $m=mailer($w['email']);
-        $m->Subject='GeoVíkend · Odstúpenie od zmluvy #'.$w['order_id'];
+        $m->Subject='Stredoslovenský Geovíkend · Odstúpenie od zmluvy #'.$w['order_id'];
         $m->isHTML(false);
         $m->Body="Potvrdenie o prijatí oznámenia\n\n".withdrawalReceipt($w);
         $sent=$m->send();

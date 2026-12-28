@@ -47,7 +47,7 @@ $words+=[
 'paidSubject'=>'Potvrdenie platby za objednávku č. %s|Payment confirmed for order #%s|Potvrzení platby za objednávku č. %s|Zahlungsbestätigung für Bestellung Nr. %s|Potwierdzenie płatności za zamówienie nr %s|Fizetés visszaigazolása – #%s',
 'dueSubject'=>'Pripomienka platby za objednávku č. %s|Payment reminder for order #%s|Připomenutí platby za objednávku č. %s|Zahlungserinnerung für Bestellung Nr. %s|Przypomnienie o płatności za zamówienie nr %s|Fizetési emlékeztető – #%s',
 'orderTitle'=>'Ďakujeme za vašu objednávku!|Thank you for your order!|Děkujeme za vaši objednávku!|Vielen Dank für Ihre Bestellung!|Dziękujemy za zamówienie!|Köszönjük a rendelését!',
-'orderIntro'=>'Ďakujeme za váš nákup a podporu Stredoslovenského GeoVíkendu 2027!|Thank you for shopping with us and supporting Stredoslovenský GeoVíkend 2027!|Děkujeme za nákup a podporu Stredoslovenského GeoVíkendu 2027!|Danke für Ihren Einkauf und Ihre Unterstützung für den Stredoslovenský GeoVíkend 2027!|Dziękujemy za zakup i wsparcie wydarzenia Stredoslovenský GeoVíkend 2027!|Köszönjük, hogy vásárlásával támogatja a Stredoslovenský GeoVíkend 2027 rendezvényt!',
+'orderIntro'=>'Ďakujeme za váš nákup a podporu Stredoslovenského Geovíkendu 2027!|Thank you for shopping with us and supporting Stredoslovenský Geovíkend 2027!|Děkujeme za nákup a podporu Stredoslovenského Geovíkendu 2027!|Danke für Ihren Einkauf und Ihre Unterstützung für den Stredoslovenský Geovíkend 2027!|Dziękujemy za zakup i wsparcie wydarzenia Stredoslovenský Geovíkend 2027!|Köszönjük, hogy vásárlásával támogatja a Stredoslovenský Geovíkend 2027 rendezvényt!',
 'orderReceived'=>'Vašu objednávku sme prijali. Prosíme vás o úhradu bankovým prevodom podľa údajov uvedených nižšie. Predfaktúru nájdete v prílohe.|We have received your order. Please pay by bank transfer using the details below. Your pro forma invoice is attached.|Vaši objednávku jsme přijali. Prosíme o úhradu bankovním převodem podle údajů níže. Zálohovou fakturu najdete v příloze.|Wir haben Ihre Bestellung erhalten. Bitte überweisen Sie den Betrag mit den unten stehenden Angaben. Die Proformarechnung finden Sie im Anhang.|Otrzymaliśmy zamówienie. Prosimy o przelew zgodnie z poniższymi danymi. Faktura pro forma jest w załączniku.|Rendelését megkaptuk. Kérjük, utalja át az összeget az alábbi adatok alapján. A díjbekérőt mellékeltük.',
 'mailDetails'=>'Platobné údaje|Payment details|Platební údaje|Zahlungsdaten|Dane do przelewu|Fizetési adatok',
 'mailVS'=>'Variabilný symbol|Variable symbol|Variabilní symbol|Variables Symbol|Symbol zmienny|Változó azonosító',
@@ -66,7 +66,7 @@ $words+=[
 'dueIntro'=>'Platbu za objednávku č. %s zatiaľ neevidujeme. Ak ste už zaplatili, túto správu môžete ignorovať. Platby kontrolujeme ručne.|We haven’t recorded payment for order #%s yet. If you have already paid, please ignore this message. We check payments manually.|Platbu za objednávku č. %s zatím neevidujeme. Pokud jste už zaplatili, tuto zprávu můžete ignorovat. Platby kontrolujeme ručně.|Für Bestellung Nr. %s ist noch keine Zahlung verbucht. Falls Sie bereits bezahlt haben, ignorieren Sie bitte diese Nachricht. Wir prüfen Zahlungen manuell.|Nie odnotowaliśmy jeszcze wpłaty za zamówienie nr %s. Jeśli płatność została już dokonana, zignoruj tę wiadomość. Wpłaty sprawdzamy ręcznie.|A(z) %s. rendeléshez még nem rögzítettünk befizetést. Ha már fizetett, hagyja figyelmen kívül ezt az üzenetet. A befizetéseket kézzel ellenőrizzük.',
 'duePay'=>'Ak ste ešte nezaplatili, prosíme vás o úhradu bankovým prevodom. Predfaktúru nájdete v prílohe.|If you haven’t paid yet, please pay by bank transfer. Your pro forma invoice is attached.|Pokud jste ještě nezaplatili, prosíme o úhradu bankovním převodem. Zálohovou fakturu najdete v příloze.|Falls Sie noch nicht bezahlt haben, überweisen Sie bitte den Betrag. Die Proformarechnung ist im Anhang.|Jeśli zamówienie nie zostało opłacone, prosimy o przelew. Faktura pro forma jest w załączniku.|Ha még nem fizetett, kérjük, utalja át az összeget. A díjbekérőt mellékeltük.',
 'mailStatus'=>'Zobraziť stav objednávky|View order status|Zobrazit stav objednávky|Bestellstatus anzeigen|Sprawdź status zamówienia|Rendelés állapotának megtekintése',
-'mailTeam'=>'Organizačný tím Stredoslovenského GeoVíkendu 2027|Stredoslovenský GeoVíkend 2027 organising team|Organizační tým Stredoslovenského GeoVíkendu 2027|Organisationsteam Stredoslovenský GeoVíkend 2027|Organizatorzy Stredoslovenskiego GeoVíkendu 2027|A Stredoslovenský GeoVíkend 2027 szervezői',
+'mailTeam'=>'Organizačný tím Stredoslovenského Geovíkendu 2027|Stredoslovenský Geovíkend 2027 organising team|Organizační tým Stredoslovenského Geovíkendu 2027|Organisationsteam Stredoslovenský Geovíkend 2027|Organizatorzy Stredoslovenskiego Geovíkendu 2027|A Stredoslovenský Geovíkend 2027 szervezői',
 ];
 
 function composeOrderMail(PHPMailer $m,array $o,?string $token,bool $reminder): void {
@@ -75,17 +75,17 @@ function composeOrderMail(PHPMailer $m,array $o,?string $token,bool $reminder): 
     $amount=money($o['total']);
     $contact=h(publicEmail());
     $subject=$token?'paidSubject':($reminder?'dueSubject':'orderSubject');
-    $m->Subject='GeoVíkend 2027 – '.sprintf(t($subject),$id);
+    $m->Subject='Stredoslovenský Geovíkend 2027 – '.sprintf(t($subject),$id);
     $header='';
     if(is_readable(__DIR__.'/mail-header.jpg')){
         $m->addEmbeddedImage(__DIR__.'/mail-header.jpg','event-header','mail-header.jpg','base64','image/jpeg');
-        $header='<img src="cid:event-header" width="600" alt="Stredoslovenský GeoVíkend 2027" style="display:block;width:100%;height:auto">';
+        $header='<img src="cid:event-header" width="600" alt="Stredoslovenský Geovíkend 2027" style="display:block;width:100%;height:auto">';
     }
     $body='<h1 style="font-size:26px;line-height:1.2">'.t($token?'paidTitle':($reminder?'reminder':'orderTitle')).'</h1>';
     if($token){
         $body.=sprintf(t('paidIntro'),$id,$amount).'<h2>'.t('mailPickup').'</h2>'.t('mailWhere').'<p>'.t('mailShow').'</p>';
         $ticket=pickupPng($token,$id,$lang);
-        $name='GeoVikend-'.$id.'.png';
+        $name='Stredoslovensky-Geovikend-'.$id.'.png';
         $m->addStringEmbeddedImage($ticket,'ticket',$name,'base64','image/png');
         $m->addStringAttachment($ticket,$name,'base64','image/png');
         $body.='<div style="text-align:center"><img src="cid:ticket" alt="'.t('code').'" width="302" style="max-width:100%;height:auto;border-radius:14px">'

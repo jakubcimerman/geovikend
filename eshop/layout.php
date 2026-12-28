@@ -3,7 +3,7 @@ function shopHeader($params=[]){
     global $lang;
 ?>
 <header>
-<a class=brand href="./?lang=<?=$lang?>"><strong>GeoVíkend 2027</strong> · <?=t('shop')?></a>
+<a class=brand href="./?lang=<?=$lang?>"><strong>Stredoslovenský Geovíkend 2027</strong> · <?=t('shop')?></a>
 <nav><?php foreach(LANGS as $l):?>
 <a href="?<?=h(http_build_query(['lang'=>$l]+$params))?>" class="<?=$lang===$l?'on':''?>"><?=strtoupper($l)?></a>
 <?php endforeach?></nav>

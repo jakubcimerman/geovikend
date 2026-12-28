@@ -182,7 +182,7 @@ function itemsHtml($id){
 }
 ?>
 <!doctype html><html lang=sk><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>GeoVíkend • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=activity1"><?php if($role==='admin'&&$page!=='pickup'):?>
+<title>Stredoslovenský Geovíkend 2027 • <?=h($pages[$page])?></title><link rel=stylesheet href="shop.css?v=activity1"><?php if($role==='admin'&&$page!=='pickup'):?>
 <link rel=stylesheet href="admin.css"><script defer src="admin.js"></script>
 <?php endif?><main class=staff><h1>Správa obchodu</h1>
 <?php

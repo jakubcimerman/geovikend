@@ -1,7 +1,7 @@
 <?php
 if(!defined('LANGS'))exit;
 return [
-    "Obchodní podmínky · GeoVíkend 2027
+    "Obchodní podmínky · Stredoslovenský Geovíkend 2027
 
 Prodávající
 $seller

@@ -82,12 +82,12 @@ const PRODUCT_COPY=[
     'copper'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
     'pair'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
     'swg'=>[
-        'sk'=>'Sedem SWG od Recoila k Stredoslovenskému GeoVíkendu 2027. V predpredaji sú dostupné len ako kompletná sada.',
-        'en'=>'Seven SWGs by Recoil for Stredoslovenský GeoVíkend 2027. Only complete sets are available for pre-order.',
-        'cs'=>'Sedm SWG od Recoila ke Stredoslovenskému GeoVíkendu 2027. V předprodeji jsou k dispozici pouze jako kompletní sada.',
-        'de'=>'Sieben SWGs von Recoil zum Stredoslovenský GeoVíkend 2027. Im Vorverkauf gibt es nur das komplette Set.',
-        'pl'=>'Siedem SWG autorstwa Recoila na Stredoslovenský GeoVíkend 2027. W przedsprzedaży dostępne wyłącznie w komplecie.',
-        'hu'=>'Hét SWG Recoiltól a Stredoslovenský GeoVíkend 2027 alkalmából. Elővételben csak a teljes készlet vásárolható meg.',
+        'sk'=>'Sedem SWG od Recoila k Stredoslovenskému Geovíkendu 2027. V predpredaji sú dostupné len ako kompletná sada.',
+        'en'=>'Seven SWGs by Recoil for Stredoslovenský Geovíkend 2027. Only complete sets are available for pre-order.',
+        'cs'=>'Sedm SWG od Recoila ke Stredoslovenskému Geovíkendu 2027. V předprodeji jsou k dispozici pouze jako kompletní sada.',
+        'de'=>'Sieben SWGs von Recoil zum Stredoslovenský Geovíkend 2027. Im Vorverkauf gibt es nur das komplette Set.',
+        'pl'=>'Siedem SWG autorstwa Recoila na Stredoslovenský Geovíkend 2027. W przedsprzedaży dostępne wyłącznie w komplecie.',
+        'hu'=>'Hét SWG Recoiltól a Stredoslovenský Geovíkend 2027 alkalmából. Elővételben csak a teljes készlet vásárolható meg.',
     ],
     'shirt'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
 ];
