@@ -76,12 +76,19 @@ function remainingLabel($n){
 
 $words['shopAddress']='Adresa e-shopu|Shop URL|Adresa obchodu|Shop-Adresse|Adres sklepu|Webáruház címe';
 
-// Product descriptions and manufacturer details, shown directly on the cards.
+// Product descriptions and manufacturer details, shown in the photo viewer.
 const PRODUCT_COPY=[
     'silver'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
     'copper'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
     'pair'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
-    'swg'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
+    'swg'=>[
+        'sk'=>'Sedem SWG od Recoila k Stredoslovenskému GeoVíkendu 2027. V predpredaji sú dostupné len ako kompletná sada.',
+        'en'=>'Seven SWGs by Recoil for Stredoslovenský GeoVíkend 2027. Only complete sets are available for pre-order.',
+        'cs'=>'Sedm SWG od Recoila ke Stredoslovenskému GeoVíkendu 2027. V předprodeji jsou k dispozici pouze jako kompletní sada.',
+        'de'=>'Sieben SWGs von Recoil zum Stredoslovenský GeoVíkend 2027. Im Vorverkauf gibt es nur das komplette Set.',
+        'pl'=>'Siedem SWG autorstwa Recoila na Stredoslovenský GeoVíkend 2027. W przedsprzedaży dostępne wyłącznie w komplecie.',
+        'hu'=>'Hét SWG Recoiltól a Stredoslovenský GeoVíkend 2027 alkalmából. Elővételben csak a teljes készlet vásárolható meg.',
+    ],
     'shirt'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
 ];
 function productInfo($sku){
@@ -101,4 +108,17 @@ $words+=[
 'statusCancelled'=>'Objednávka zrušená|Order cancelled|Objednávka zrušena|Bestellung storniert|Zamówienie anulowane|Rendelés törölve',
 'statusInvalid'=>'Odkaz na objednávku je neplatný.|This order link is invalid.|Odkaz na objednávku je neplatný.|Dieser Bestelllink ist ungültig.|Link do zamówienia jest nieprawidłowy.|A rendelési hivatkozás érvénytelen.',
 'statusPrivate'=>'Tento odkaz si uschovajte a nezdieľajte ho s inými osobami.|Save this link and keep it private.|Tento odkaz si uschovejte a nesdílejte ho s ostatními.|Bewahren Sie diesen Link auf und geben Sie ihn nicht weiter.|Zachowaj ten link i nie udostępniaj go innym.|Őrizze meg ezt a hivatkozást, és ne ossza meg másokkal.',
+];
+
+const SWG_CONTENTS=[
+    'swgMain'=>['Stredoslovenský Geovíkend 2027'],
+    'swgEvents'=>['SG27 – Opekačka','SG27 – Nočná hra','SG27 – Východ slnka','SG27 – CITO','SG27 – Dovidenia'],
+    'swgTeam'=>['Stredoslováci'],
+];
+$words+=[
+    'swgDetails'=>'Čo obsahuje sada?|What’s in the set?|Co sada obsahuje?|Was ist im Set enthalten?|Co zawiera zestaw?|Mit tartalmaz a készlet?',
+    'swgMain'=>'Hlavné SWG|Main event SWG|Hlavní SWG|SWG zum Hauptevent|SWG głównego wydarzenia|A fő esemény SWG-je',
+    'swgEvents'=>'SWG sprievodných eventov|Side event SWGs|SWG doprovodných eventů|SWGs der Begleitevents|SWG wydarzeń towarzyszących|A kísérőesemények SWG-i',
+    'swgTeam'=>'SWG organizátorov|Organisers’ SWG|SWG organizátorů|SWG des Orga-Teams|SWG organizatorów|A szervezők SWG-je',
+    'swgSingles'=>'Jednotlivé SWG si budete môcť kúpiť iba priamo na MEGA evente, ak sa dovtedy nevypredajú.|Individual SWGs will be sold only at the MEGA event, subject to availability.|Jednotlivá SWG si budete moci koupit pouze přímo na MEGA eventu, pokud se do té doby nevyprodají.|Einzelne SWGs gibt es nur vor Ort beim MEGA-Event, solange der Vorrat reicht.|Pojedyncze SWG będzie można kupić wyłącznie na miejscu podczas wydarzenia MEGA, o ile nie wyprzedadzą się wcześniej.|Az SWG-k egyenként csak a MEGA rendezvényen vásárolhatók meg, ha addig nem fogynak el.',
 ];

@@ -135,6 +135,8 @@ for(const button of document.querySelectorAll('.preview')){
       return img;
     }));
     if(!photos.length)pictures.append(button.querySelector('.art').cloneNode(true));
+    const description=button.closest("section").querySelector(".product-description");
+    pictures.append(description.content.cloneNode(true));
     gallery.showModal();
     gallery.scrollTop=0;
   });

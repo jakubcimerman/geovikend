@@ -78,7 +78,18 @@ $urls=array_values(array_map(fn($path)=>"photos/$s/".rawurlencode(basename($path
 <small class=separate><?=t('separate')?> <s><?=money($separate)?></s></small>
 <?php endif?>
 <strong><?=money($r['cents'])?></strong>
+<template class=product-description>
 <?php if($info=trim(productInfo($s))):?><p><?=nl2br(h($info))?></p><?php endif?>
+<?php if($s==='swg'):?>
+
+<h3><?=t('swgDetails')?></h3>
+<?php foreach(SWG_CONTENTS as $group=>$names):?>
+<p><b><?=t($group)?></b><br><?=implode('<br>',array_map('h',$names))?></p>
+<?php endforeach?>
+<p><?=t('swgSingles')?></p>
+
+<?php endif?>
+</template>
 <?php if($s==='shirt'):?>
 <div class=picker hidden>
 <label><?=t('cut')?><select id=cut>
@@ -112,4 +123,4 @@ $urls=array_values(array_map(fn($path)=>"photos/$s/".rawurlencode(basename($path
 <dialog aria-labelledby="galleryTitle">
 <h2 id="galleryTitle"></h2><div id="pictures"></div>
 <form method=dialog><button><?=t('close')?></button></form></dialog>
-<script src="shop.js"></script></html>
+<script src="shop.js?v=gallery2"></script></html>
