@@ -1,6 +1,7 @@
 <?php
 const LANGS=['sk','en','cs','de','pl','hu'];
 $words=[
+    'limitedCoins'=>'Obe farebné vyhotovenia sú dostupné len v limitovanom počte. Po vypredaní už ďalšie geocoiny nevyrobíme.|Both finishes are available in limited quantities. Once they sell out, we won’t make any more.|Obě barevná provedení jsou dostupná jen v omezeném počtu. Po vyprodání už další geocoiny nevyrobíme.|Beide Farbvarianten sind nur in begrenzter Stückzahl erhältlich. Sobald sie ausverkauft sind, werden keine weiteren Geocoins hergestellt.|Obie wersje kolorystyczne są dostępne w ograniczonej liczbie egzemplarzy. Po wyprzedaniu zapasów nie będziemy produkować kolejnych geocoinów.|Mindkét színváltozat csak korlátozott darabszámban kapható. Ha elfogy a készlet, nem készítünk több geocoint.',
 'payee'=>'Príjemca|Recipient|Příjemce|Empfänger|Odbiorca|Kedvezményezett',
 'paymentAmount'=>'Suma|Amount|Částka|Betrag|Kwota|Összeg',
 'reminder'=>'Pripomienka platby|Payment reminder|Připomenutí platby|Zahlungserinnerung|Przypomnienie o płatności|Fizetési emlékeztető',
@@ -78,9 +79,30 @@ $words['shopAddress']='Adresa e-shopu|Shop URL|Adresa obchodu|Shop-Adresse|Adres
 
 // Product descriptions and manufacturer details, shown in the photo viewer.
 const PRODUCT_COPY=[
-    'silver'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
-    'copper'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
-    'pair'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
+    'silver'=>[
+        'sk'=>"Pamätný geocoin zo Stredoslovenského Geovíkendu 2027 v striebornom vyhotovení.\n\nStrieborná farba odkazuje na bohatú banícku históriu Banskej Bystrice a jej okolia, kde sa v minulosti popri medi ťažilo aj striebro.\n\nKaždý geocoin má vlastný trackovací kód. Môžete si ho pridať do zbierky alebo ho vyslať na cestu z kešky do kešky.",
+        'en'=>"A commemorative geocoin from Stredoslovenský Geovíkend 2027 in a silver finish.\n\nIts colour recalls the mining heritage of Banská Bystrica and the surrounding hills, where silver was mined alongside copper.\n\nEach geocoin has its own tracking code. Add it to your collection or send it travelling from cache to cache.",
+        'cs'=>"Pamětní geocoin ze Stredoslovenského Geovíkendu 2027 ve stříbrném provedení.\n\nStříbrná barva připomíná bohatou hornickou historii Banské Bystrice a jejího okolí, kde se vedle mědi těžilo i stříbro.\n\nKaždý geocoin má vlastní trackovací kód. Můžete si ho přidat do sbírky nebo ho poslat na cestu z kešky do kešky.",
+        'de'=>"Ein Erinnerungsgeocoin zum Stredoslovenský Geovíkend 2027 in silberfarbener Ausführung.\n\nDie Farbe erinnert an die Bergbaugeschichte von Banská Bystrica und Umgebung, wo neben Kupfer auch Silber abgebaut wurde.\n\nJeder Geocoin hat einen eigenen Trackingcode. Nimm ihn in deine Sammlung auf oder schicke ihn von Cache zu Cache auf Reisen.",
+        'pl'=>"Pamiątkowy geocoin z wydarzenia Stredoslovenský Geovíkend 2027 w kolorze srebrnym.\n\nKolor nawiązuje do górniczej historii Bańskiej Bystrzycy i okolic, gdzie oprócz miedzi wydobywano także srebro.\n\nKażdy geocoin ma własny kod śledzenia. Dodaj go do swojej kolekcji lub wyślij w podróż od skrytki do skrytki.",
+        'hu'=>"A Stredoslovenský Geovíkend 2027 ezüstszínű emlékérméje.\n\nSzíne Besztercebánya és környéke bányászmúltját idézi, ahol a réz mellett ezüstöt is bányásztak.\n\nMinden geocoin saját követőkóddal rendelkezik. Tedd a gyűjteményedbe, vagy indítsd útnak ládáról ládára.",
+    ],
+    'copper'=>[
+        'sk'=>"Pamätný geocoin zo Stredoslovenského Geovíkendu 2027 v medenom vyhotovení.\n\nMeď je neodmysliteľne spätá s históriou Banskej Bystrice. Práve ťažba a spracovanie medi preslávili mesto ďaleko za hranicami Slovenska a inšpirovali nás pri výbere farby geocoinu.\n\nKaždý geocoin má vlastný trackovací kód. Ak ho vysielate do sveta, môžete sledovať, kam až sa tento kúsok Banskej Bystrice dostane.",
+        'en'=>"A commemorative geocoin from Stredoslovenský Geovíkend 2027 in a copper finish.\n\nCopper mining and processing made Banská Bystrica famous far beyond Slovakia. That history inspired the warm copper colour of this geocoin.\n\nEach geocoin has its own tracking code. Send it out into the world and see how far this little piece of Banská Bystrica travels.",
+        'cs'=>"Pamětní geocoin ze Stredoslovenského Geovíkendu 2027 v měděném provedení.\n\nTěžba a zpracování mědi proslavily Banskou Bystrici daleko za hranicemi Slovenska. Právě tato historie nás inspirovala při výběru barvy geocoinu.\n\nKaždý geocoin má vlastní trackovací kód. Pošlete ho do světa a sledujte, kam až se tento kousek Banské Bystrice dostane.",
+        'de'=>"Ein Erinnerungsgeocoin zum Stredoslovenský Geovíkend 2027 in kupferfarbener Ausführung.\n\nKupferbergbau und Kupferverarbeitung machten Banská Bystrica weit über die Grenzen der Slowakei hinaus bekannt. Diese Geschichte hat uns bei der Farbwahl inspiriert.\n\nJeder Geocoin hat einen eigenen Trackingcode. Schicke ihn auf Reisen und verfolge, wie weit dieses kleine Stück Banská Bystrica kommt.",
+        'pl'=>"Pamiątkowy geocoin z wydarzenia Stredoslovenský Geovíkend 2027 w kolorze miedzianym.\n\nWydobycie i obróbka miedzi rozsławiły Bańską Bystrzycę daleko poza granicami Słowacji. To właśnie ta historia zainspirowała nas do wyboru koloru geocoina.\n\nKażdy geocoin ma własny kod śledzenia. Wyślij go w świat i zobacz, jak daleko dotrze ten mały kawałek Bańskiej Bystrzycy.",
+        'hu'=>"A Stredoslovenský Geovíkend 2027 rézszínű emlékérméje.\n\nA rézbányászat és a rézfeldolgozás Szlovákia határain túl is híressé tette Besztercebányát. Ez a múlt ihlette a geocoin színét.\n\nMinden geocoin saját követőkóddal rendelkezik. Indítsd útnak, és kövesd nyomon, milyen messzire jut el Besztercebánya egy kis darabja.",
+    ],
+    'pair'=>[
+        'sk'=>"Neviete sa rozhodnúť medzi strieborným a medeným vyhotovením? Nemusíte!\n\nZískajte oba pamätné geocoiny zo Stredoslovenského Geovíkendu 2027 za zvýhodnenú cenu. Obe farby sú inšpirované bohatou baníckou históriou Banskej Bystrice a jej okolia.\n\nKaždý z geocoinov má vlastný trackovací kód. Jeden si môžete nechať na pamiatku a druhý poslať do sveta.",
+        'en'=>"Can’t decide between silver and copper? You can have both!\n\nGet both Stredoslovenský Geovíkend 2027 commemorative geocoins at a special price. Both finishes were inspired by the mining heritage of Banská Bystrica and the surrounding area.\n\nEach geocoin has its own tracking code. Keep one as a souvenir and send the other out into the world.",
+        'cs'=>"Nemůžete se rozhodnout mezi stříbrným a měděným provedením? Nemusíte!\n\nPořiďte si oba pamětní geocoiny ze Stredoslovenského Geovíkendu 2027 za zvýhodněnou cenu. Obě barvy připomínají hornickou historii Banské Bystrice a okolí.\n\nKaždý geocoin má vlastní trackovací kód. Jeden si můžete nechat na památku a druhý poslat do světa.",
+        'de'=>"Silber oder Kupfer? Hol dir einfach beide!\n\nBeide Erinnerungsgeocoins zum Stredoslovenský Geovíkend 2027 gibt es zusammen zum Vorteilspreis. Die Farben erinnern an die Bergbaugeschichte von Banská Bystrica und Umgebung.\n\nJeder Geocoin hat einen eigenen Trackingcode. Behalte einen als Andenken und schicke den anderen auf Reisen.",
+        'pl'=>"Srebrny czy miedziany? Nie musisz wybierać!\n\nKup oba pamiątkowe geocoiny z wydarzenia Stredoslovenský Geovíkend 2027 w korzystnej cenie. Oba kolory nawiązują do górniczej historii Bańskiej Bystrzycy i okolic.\n\nKażdy geocoin ma własny kod śledzenia. Jeden możesz zachować na pamiątkę, a drugi wysłać w świat.",
+        'hu'=>"Ezüstszínű vagy rézszínű? Nem kell választanod!\n\nSzerezd meg kedvezményes áron a Stredoslovenský Geovíkend 2027 mindkét emlékérméjét. A két színt Besztercebánya és környéke bányászmúltja ihlette.\n\nMindkét geocoinnak saját követőkódja van. Az egyiket megtarthatod emlékbe, a másikat pedig útnak indíthatod.",
+    ],
     'swg'=>[
         'sk'=>'Sedem SWG od Recoila k Stredoslovenskému Geovíkendu 2027. V predpredaji sú dostupné len ako kompletná sada.',
         'en'=>'Seven SWGs by Recoil for Stredoslovenský Geovíkend 2027. Only complete sets are available for pre-order.',
@@ -89,12 +111,23 @@ const PRODUCT_COPY=[
         'pl'=>'Siedem SWG autorstwa Recoila na Stredoslovenský Geovíkend 2027. W przedsprzedaży dostępne wyłącznie w komplecie.',
         'hu'=>'Hét SWG Recoiltól a Stredoslovenský Geovíkend 2027 alkalmából. Elővételben csak a teljes készlet vásárolható meg.',
     ],
-    'shirt'=>['sk'=>'','en'=>'','cs'=>'','de'=>'','pl'=>'','hu'=>''],
+    'shirt'=>[
+        'sk'=>"Staňte sa aj vy trackovateľným!\n\nNa prednej strane trička nájdete originálny motív Stredoslovenského Geovíkendu 2027 a na zadnej strane unikátny trackovací kód, vďaka ktorému vás budú môcť ostatní kešeri objavovať a logovať.\n\nČi už na eventoch, pri hľadaní kešiek alebo na potulkách svetom – nikdy neviete, kde vás niekto objaví!\n\nTričko je dostupné v pánskom aj dámskom strihu.",
+        'en'=>"Become a trackable yourself!\n\nAn original Stredoslovenský Geovíkend 2027 design on the front and a unique tracking code on the back let fellow geocachers discover you and log the encounter.\n\nAt an event, out caching or travelling the world – you never know where you’ll be discovered!\n\nAvailable in men’s and women’s cuts.",
+        'cs'=>"Staňte se i vy trackovatelnými!\n\nNa přední straně trička najdete originální motiv Stredoslovenského Geovíkendu 2027 a na zádech jedinečný trackovací kód, díky kterému vás ostatní kačeři mohou objevit a zalogovat.\n\nNa eventu, při hledání kešek nebo na cestách po světě – nikdy nevíte, kde vás někdo objeví!\n\nTričko je k dispozici v pánském i dámském střihu.",
+        'de'=>"Werde selbst zum Trackable!\n\nVorne trägt das T-Shirt ein Motiv zum Stredoslovenský Geovíkend 2027. Mit dem einzigartigen Trackingcode auf dem Rücken können andere Geocacher dich entdecken und loggen.\n\nOb beim Event, auf der Cachesuche oder auf Reisen – wer weiß, wo du entdeckt wirst!\n\nIn Damen- und Herrenschnitten erhältlich.",
+        'pl'=>"Daj się odkryć innym keszerom!\n\nZ przodu koszulki znajdziesz oryginalną grafikę wydarzenia Stredoslovenský Geovíkend 2027, a na plecach unikalny kod śledzenia. Dzięki niemu inni keszerzy mogą odnotować spotkanie z Tobą w swoich logach.\n\nNa evencie, podczas szukania skrytek czy w podróży – nigdy nie wiadomo, gdzie ktoś Cię odkryje!\n\nKoszulka dostępna w kroju damskim i męskim.",
+        'hu'=>"Legyél te is nyomon követhető!\n\nA póló elején a Stredoslovenský Geovíkend 2027 egyedi grafikája látható, a hátán pedig egy saját követőkód, amellyel más geoládászok naplózhatják a találkozást.\n\nEgy rendezvényen, ládakeresés közben vagy a világot járva – sosem tudhatod, hol fedeznek fel!\n\nFérfi és női szabással is kapható.",
+    ],
 ];
 function productInfo($sku){
     global $lang;
     $copy=PRODUCT_COPY[$sku];
-    return trim($copy[$lang])?:$copy['sk'];
+    $description=trim($copy[$lang])?:$copy['sk'];
+    if(in_array($sku,['silver','copper','pair'],true)){
+        $description.="\n\n".t('limitedCoins');
+    }
+    return $description;
 }
 
 $words+=[
