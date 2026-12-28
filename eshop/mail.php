@@ -1,10 +1,6 @@
 <?php
 use PHPMailer\PHPMailer\PHPMailer;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Writer;
-
+require_once __DIR__.'/messages.php';
 require_once __DIR__.'/payment.php';
 require_once __DIR__.'/invoices.php';
 
@@ -38,27 +34,13 @@ function notifyBuyer($o,$token=null,$reminder=false){
         if(smtpProblem()||(!$token&&(!paymentIban()||!trim($config['beneficiary']??''))))return false;
         $lang=$o['lang'];
         $m=mailer($o['email']);
-        $m->Subject='GeoVíkend · '.t($reminder?'reminder':($token?'code':'done')).' #'.$o['id'];
-        $m->Body=receipt($o,false);
-        if($token){
-            $m->Body.='<h2>'.t('code').' · '.h($token).'</h2>';
-            $writer=new Writer(new ImageRenderer(new RendererStyle(300),new SvgImageBackEnd()));
-            $m->addStringAttachment($writer->writeString($token),'pickup.svg','base64','image/svg+xml');
-        }
-        if(!$token&&($png=paymentQr($o))){
-            $m->addStringEmbeddedImage($png,'payment','PAY-by-square.png','base64','image/png');
-            $m->Body.=paymentImage('cid:payment');
-        }
+        composeOrderMail($m,$o,$token,$reminder);
         $m->addStringAttachment($bytes,documentFilename($o['id'],$kind),'base64','application/pdf');
         if($reminder){
-            $m->Body='<p>'.t('reminderText').'</p>'.str_replace('<p>'.t('pay').' ','<p>'.t('dueDate').' ',$m->Body);
             $current=order($o['id']);
             if(!$current||$current['paid']||$current['cancelled']||$current['collected'])return null;
         }elseif(!$token&&!empty($o['terms_snapshot'])){
             $m->addStringAttachment($o['terms_snapshot'],'podmienky.txt','base64','text/plain; charset=UTF-8');
-        }
-        if($base=statusBaseUrl()){
-            $m->Body.='<p><a href="'.h($base.statusPath($o,$lang)).'">'.t('orderStatus').'</a><br>'.t('statusPrivate').'</p>';
         }
         return $m->send();
     }catch(Throwable $e){error_log('Mail failed for order '.$o['id'].' '.get_class($e)); return false;}
